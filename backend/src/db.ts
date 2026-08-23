@@ -67,6 +67,12 @@ export function initDatabase(): void {
     } catch {
         // Column already exists
     }
+
+    try {
+        db.exec(`ALTER TABLE results ADD COLUMN descalificacion INTEGER DEFAULT 0`);
+    } catch {
+        // Column already exists
+    }
 }
 
 export default db;

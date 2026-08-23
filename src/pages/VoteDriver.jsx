@@ -35,6 +35,7 @@ const VoteDriver = () => {
 
     // dotd state: 0 (disabled), 1 (active), 2 (finished, hidden), 3 (finished, revealed)
     const getDotdState = (div) => {
+        if (import.meta.env.DEV) return 3;
         if (!Array.isArray(config?.dotd)) return 0;
         const conf = config.dotd.find(d => d.división === div);
         return conf ? conf.active : 0;
@@ -114,7 +115,7 @@ const VoteDriver = () => {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const needsResults = Array.isArray(config?.dotd) && config.dotd.some(d => d.active === 2 || d.active === 3);
+                const needsResults = import.meta.env.DEV || (Array.isArray(config?.dotd) && config.dotd.some(d => d.active === 2 || d.active === 3));
 
                 // Background revalidation: always force fresh data on mount
                 const [driversData, resultsData] = await Promise.all([
@@ -146,7 +147,7 @@ const VoteDriver = () => {
         const { clearCache } = await import('../services/data');
         clearCache();
         try {
-            const needsResults = Array.isArray(config?.dotd) && config.dotd.some(d => d.active === 2 || d.active === 3);
+            const needsResults = import.meta.env.DEV || (Array.isArray(config?.dotd) && config.dotd.some(d => d.active === 2 || d.active === 3));
 
             // Explicitly force network fetch
             const [driversData, resultsData] = await Promise.all([

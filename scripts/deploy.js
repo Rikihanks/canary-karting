@@ -3,6 +3,7 @@ import readline from 'readline';
 import { execSync } from 'child_process';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import ghpages from 'gh-pages'; // <-- Importación añadida
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -42,7 +43,8 @@ const rl = readline.createInterface({
     output: process.stdout
 });
 
-rl.question(`\n⚠️  WARNING: You are about to deploy to [ ${targetName.toUpperCase()} ].\n   Repo: ${target.repo}\n   Are you sure? (y/N) `, (answer) => {
+// Añadido 'async' aquí abajo para poder usar 'await' en el deploy
+rl.question(`\n⚠️  WARNING: You are about to deploy to [ ${targetName.toUpperCase()} ].\n   Repo: ${target.repo}\n   Are you sure? (y/N) `, async (answer) => {
     rl.close();
     if (answer.toLowerCase() !== 'y' && answer.toLowerCase() !== 'yes') {
         console.log('Deployment cancelled.');
@@ -59,9 +61,18 @@ rl.question(`\n⚠️  WARNING: You are about to deploy to [ ${targetName.toUppe
         console.log(`Building with base: ${target.base}...`);
         execSync(`vite build --base=${target.base}`, { stdio: 'inherit', cwd: path.resolve(__dirname, '..') });
 
-        // 3. Deploy
+        // 3. Deploy usando la API nativa de Node para evitar fallos de entorno en Windows
         console.log(`Deploying to ${target.repo}...`);
-        execSync(`npx gh-pages -d dist -r ${target.repo}`, { stdio: 'inherit', cwd: path.resolve(__dirname, '..') });
+        await new Promise((resolve, reject) => {
+            ghpages.publish(path.resolve(__dirname, '../dist'), {
+                repo: target.repo,
+                history: false,
+                clone: '.gh-pages-cache' // Forzar caché aislada limpia
+            }, (err) => {
+                if (err) return reject(err);
+                resolve();
+            });
+        });
 
         console.log('Deployment successful!');
 

@@ -223,6 +223,7 @@ export async function getDriverResults() {
         season: r.temporada || r.season || "2026",
         sancion: r.sancion || 0,
         amonestacion: r.amonestacion || 0,
+        descalificacion: r.descalificacion || 0,
         investigating: r.investigating || 0,
         replaces: r.replaces || "",
         kart: r.kart || ""
@@ -321,9 +322,10 @@ export async function getRaceDetails(id, date, division) {
         getResultsDataV2(),
         getCalendarData()
     ]);
-
     const raceInfo = calendarData.find(r => r.id_circuito === id && r.fecha === date && (!division || r.division == division));
     const raceResults = allResults.filter(r => r.id_circuito === id && r.date === date && (!division || r.division == division));
+    
+    
     const ptsTable = { 1: 25, 2: 18, 3: 15, 4: 12, 5: 10, 6: 8, 7: 6, 8: 4, 9: 2, 10: 1 };
 
     const toUI = (r, isClasi) => {
@@ -341,6 +343,7 @@ export async function getRaceDetails(id, date, division) {
             pole_pos: !isClasi && r.pos_clasificacion === 1 ? 1 : 0,
             sancion: r.sancion,
             amonestacion: r.amonestacion,
+            descalificacion: r.descalificacion,
             kart: r.kart || "",
             pts: ptsBase + (r.pos_clasificacion === 1 ? 1 : 0) + (r.es_vuelta_rapida ? 1 : 0),
             pts_base: ptsBase

@@ -169,7 +169,7 @@ const AdminResultsV3 = () => {
     }
 
     // Identify standard vs custom columns
-    const standardCols = ['pilot', 'pos_clasificacion', 'pos_final', 'tiempo_vuelta', 'es_vuelta_rapida', 'condicion', 'investigating', 'sancion', 'amonestacion', 'replaces', 'tiempo_qualy'];
+    const standardCols = ['pilot', 'pos_clasificacion', 'pos_final', 'tiempo_vuelta', 'es_vuelta_rapida', 'condicion', 'investigating', 'sancion', 'amonestacion', 'descalificacion', 'replaces', 'tiempo_qualy'];
     const customCols = columns.filter(c => !standardCols.includes(c.name) && c.name !== 'id' && !['id_circuito', 'date', 'division'].includes(c.name));
 
     return (
@@ -312,6 +312,10 @@ const AdminResultsV3 = () => {
                                             <input type="checkbox" name="amonestacion" checked={formData.amonestacion == 1} onChange={handleInputChange} />
                                             Amonest. (🟨)
                                         </label>
+                                        <label className="checkbox-container">
+                                            <input type="checkbox" name="descalificacion" checked={formData.descalificacion == 1} onChange={handleInputChange} />
+                                            DSC (🔴)
+                                        </label>
                                     </div>
 
                                     <div className="form-group">
@@ -358,6 +362,7 @@ const AdminResultsV3 = () => {
                                                     <th style={{ width: '35px', textAlign: 'center' }}>Inv.</th>
                                                     <th style={{ width: '35px', textAlign: 'center' }}>San.</th>
                                                     <th style={{ width: '35px', textAlign: 'center' }}>Amo.</th>
+                                                    <th style={{ width: '35px', textAlign: 'center' }}>DSC</th>
                                                     <th style={{ width: '35px', textAlign: 'center' }}>VR</th>
                                                 </tr>
                                             </thead>
@@ -374,6 +379,7 @@ const AdminResultsV3 = () => {
                                                         <td style={{ textAlign: 'center' }}>{r.investigating ? '⚠️' : ''}</td>
                                                         <td style={{ textAlign: 'center' }}>{r.sancion ? '🟥' : ''}</td>
                                                         <td style={{ textAlign: 'center' }}>{r.amonestacion ? '🟨' : ''}</td>
+                                                        <td style={{ textAlign: 'center' }}>{r.descalificacion ? '🔴' : ''}</td>
                                                         <td style={{ textAlign: 'center' }}>{r.es_vuelta_rapida ? '⭐' : ''}</td>
                                                     </tr>
                                                 ))}

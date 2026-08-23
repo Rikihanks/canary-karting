@@ -26,6 +26,7 @@ const AdminResults = () => {
         investigating: 0,
         sancion: 0,
         amonestacion: 0,
+        descalificacion: 0,
         replaces: '',
         tiempo_qualy: ''
     });
@@ -83,6 +84,7 @@ const AdminResults = () => {
             investigating: 0,
             sancion: 0,
             amonestacion: 0,
+            descalificacion: 0,
             replaces: '',
             tiempo_qualy: ''
         });
@@ -101,6 +103,7 @@ const AdminResults = () => {
             investigating: record.investigating || 0,
             sancion: record.sancion || 0,
             amonestacion: record.amonestacion || 0,
+            descalificacion: record.descalificacion || 0,
             replaces: record.replaces || '',
             tiempo_qualy: record.tiempo_qualy || ''
         });
@@ -307,6 +310,10 @@ const AdminResults = () => {
                                             <input type="checkbox" name="amonestacion" checked={formData.amonestacion == 1} onChange={handleInputChange} />
                                             Amonest. (🟨)
                                         </label>
+                                        <label className="checkbox-container">
+                                            <input type="checkbox" name="descalificacion" checked={formData.descalificacion == 1} onChange={handleInputChange} />
+                                            DSC (🔴)
+                                        </label>
                                     </div>
 
                                     <div className="form-group">
@@ -361,6 +368,7 @@ const AdminResults = () => {
                                                             {r.investigating == 1 && <small title="Bajo Investigación"> ⚠️</small>}
                                                             {r.sancion == 1 && <small title="Sanción"> 🟥</small>}
                                                             {r.amonestacion == 1 && <small title="Amonestación"> 🟨</small>}
+                                                            {r.descalificacion == 1 && <small title="Descalificado"> 🔴</small>}
                                                         </td>
                                                         <td>{r.pos_clasificacion}</td>
                                                         <td>{r.pos_final}</td>

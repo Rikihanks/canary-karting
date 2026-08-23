@@ -33,4 +33,17 @@ try {
     }
 }
 
+try {
+    db.exec(`
+        ALTER TABLE results ADD COLUMN descalificacion INTEGER DEFAULT 0;
+    `);
+    console.log('Added descalificacion column.');
+} catch (e) {
+    if (e.message.includes('duplicate column name')) {
+        console.log('descalificacion column already exists.');
+    } else {
+        console.error('Error adding descalificacion column:', e.message);
+    }
+}
+
 console.log('Migration completed constraints checking.');

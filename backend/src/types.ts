@@ -25,6 +25,7 @@ export interface Result {
     temporada?: string;
     sancion?: number;
     amonestacion?: number;
+    descalificacion?: number;
     kart?: string;
 }
 

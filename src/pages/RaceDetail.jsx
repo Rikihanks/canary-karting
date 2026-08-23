@@ -79,24 +79,31 @@ const RaceDetail = () => {
     const renderGrid = (data, type) => {
         if (data.length === 0) return <p className="empty-message" style={{ textAlign: 'center', color: '#94a3b8' }}>No hay datos de {type} para esta carrera.</p>;
 
-        const sortedData = [...data].sort((a, b) => a.posicion - b.posicion);
+        const sortedData = [...data].sort((a, b) => {
+            // Descalificados al final
+            if (a.descalificacion == 1 && b.descalificacion != 1) return 1;
+            if (a.descalificacion != 1 && b.descalificacion == 1) return -1;
+            return a.posicion - b.posicion;
+        });
 
         return (
             <div className="grid-container">
                 {sortedData.map((item, index) => {
-                    let posClass = item.posicion === 1 ? 'pos-1' : '';
-                    if (type === 'resultados' && item.posicion > 1 && item.posicion <= 3) {
+                    const displayPos = item.descalificacion == 1 ? 'DSC' : item.posicion;
+                    let posClass = displayPos === 1 ? 'pos-1' : '';
+                    if (type === 'resultados' && item.posicion > 1 && item.posicion <= 3 && item.descalificacion != 1) {
                         posClass += ' pos-podium';
                     }
+                    if (item.descalificacion == 1) posClass += ' pos-dsq';
 
                     return (
-                        <div key={index} className={`grid-item ${posClass}`} data-pos={item.posicion}>
+                        <div key={index} className={`grid-item ${posClass}`} data-pos={displayPos}>
                             {type === 'clasificacion' && item.posicion === 1 && (
                                 <div className="grid-points-badge pole-pos">
                                     +1 pts
                                 </div>
                             )}
-                            {type === 'resultados' && item.pts > 0 && (
+                            {type === 'resultados' && item.pts > 0 && item.descalificacion != 1 && (
                                 <div className={`grid-points-badge${item.es_vuelta_rapida ? ' fastest-lap' : ''}`}>
                                     {item.es_vuelta_rapida ? `${item.pts_base}+1` : item.pts} pts
                                 </div>
@@ -107,7 +114,7 @@ const RaceDetail = () => {
                                 </div>
                             )}
                             <div className="grid-piloto-container">
-                                <span className="grid-pos">{item.posicion}.</span>
+                                <span className="grid-pos">{displayPos}.</span>
                                 <div className="grid-piloto-info">
                                     <Link to={`/profile?driver=${encodeURIComponent(item.piloto.replace(/\*/g, ''))}&season=${item.temporada}`} className="grid-piloto-link">
                                         <span className="grid-piloto">{item.piloto}</span>
@@ -115,7 +122,7 @@ const RaceDetail = () => {
                                 </div>
                             </div>
 
-                            {type === 'resultados' && (item.sancion == 1 || item.amonestacion == 1) && (
+                            {type === 'resultados' && (item.sancion == 1 || item.amonestacion == 1 || item.descalificacion == 1) && (
                                 <div className="grid-penalties-wrapper">
                                     {item.sancion == 1 && (
                                         <div className="grid-penalty grid-sancion" title="Sanción">
@@ -174,6 +181,7 @@ const RaceDetail = () => {
         let bestTime = Infinity;
 
         for (const r of results) {
+            if (r.descalificacion == 1) continue;
             if (r.vuelta_rapida && typeof r.vuelta_rapida === 'string' && r.vuelta_rapida.trim() !== '' && r.vuelta_rapida.toLowerCase() !== 'n/a') {
                 const timeStr = r.vuelta_rapida.replace(',', '.');
                 let seconds = Infinity;
@@ -665,6 +673,20 @@ const RaceDetail = () => {
 
                     .grid-amonestacion {
                         border: 2px solid rgba(234, 179, 8, 0.4);
+                    }
+
+                    .grid-descalificacion {
+                        border: 2px solid rgba(239, 68, 68, 0.7);
+                        color: #ef4444;
+                    }
+
+                    .grid-item.pos-dsq {
+                        opacity: 0.7;
+                    }
+
+                    .grid-item.pos-dsq .grid-pos {
+                        color: #ef4444;
+                        font-weight: 800;
                     }
 
                     .grid-kart {

@@ -80,7 +80,8 @@ export function parseResultsV2CSV(csvText) {
                 tiempo_qualy: parts[11] ? parts[11].trim() : "",
                 temporada: parts[12] ? parts[12].trim() : "2026",
                 sancion: parts[13] ? (parseInt(parts[13].trim()) || 0) : 0,
-                amonestacion: parts[14] ? (parseInt(parts[14].trim()) || 0) : 0
+                amonestacion: parts[14] ? (parseInt(parts[14].trim()) || 0) : 0,
+                descalificacion: parts[15] ? (parseInt(parts[15].trim()) || 0) : 0
             });
         }
     }
@@ -154,6 +155,7 @@ async function buildAggregatedData() {
             investigating: 0,
             sanciones: 0,
             amonestaciones: 0,
+            descalificaciones: 0,
         });
     });
 
@@ -192,6 +194,14 @@ async function buildAggregatedData() {
     });
 
     // 3. Process Race Results with Business Rules for Substitutions
+    const dqFlRaceKeys = new Set();
+
+    resultsData.forEach((r) => {
+        if (r.descalificacion == 1 && r.es_vuelta_rapida) {
+            dqFlRaceKeys.add(`${r.id_circuito}|${r.date}|${r.division}`);
+        }
+    });
+
     resultsData.forEach((r, idx) => {
         // Find the pilot in the right division and season
         // If season/temporada is null/missing (common in V3 experimental entries), default to '2026'
@@ -237,18 +247,22 @@ async function buildAggregatedData() {
 
         // Calculate points for this result
         let pts = 0;
-        if (POINTS_SYSTEM[r.pos_final]) pts += POINTS_SYSTEM[r.pos_final];
-        if (r.pos_final === 1) pts += WIN_BONUS;
-        if (r.pos_clasificacion === 1) pts += POLE_POINTS;
-        if (r.es_vuelta_rapida) pts += FAST_LAP_POINTS;
+        if (r.descalificacion != 1) {
+            if (POINTS_SYSTEM[r.pos_final]) pts += POINTS_SYSTEM[r.pos_final];
+            if (r.pos_final === 1) pts += WIN_BONUS;
+            if (r.pos_clasificacion === 1) pts += POLE_POINTS;
+            if (r.es_vuelta_rapida) pts += FAST_LAP_POINTS;
+        }
 
         // Determine target team key
         const pilotForTeam = replacedPilot || actingPilot;
         const teamKey = `${pilotForTeam.team}_${pilotForTeam.division}_${pilotForTeam.season}`;
         const tState = teamsMap.get(teamKey);
 
+        const dq = r.descalificacion == 1;
+
         if (replacedPilot) {
-            if (tState) {
+            if (tState && !dq) {
                 tState.points += pts;
                 if (r.pos_final === 1) tState.wins += 1;
                 if (r.pos_final > 0 && r.pos_final <= 3) tState.podiums += 1;
@@ -257,17 +271,21 @@ async function buildAggregatedData() {
             if (actingPilot && r.investigating === 1) actingPilot.investigating = 1;
             if (actingPilot && r.sancion == 1) actingPilot.sanciones += 1;
             if (actingPilot && r.amonestacion == 1) actingPilot.amonestaciones += 1;
+            if (actingPilot && r.descalificacion == 1) actingPilot.descalificaciones += 1;
 
         } else if (actingPilot) {
-            actingPilot.points += pts;
-            if (r.pos_final === 1) actingPilot.wins += 1;
-            if (r.pos_final > 0 && r.pos_final <= 3) actingPilot.podiums += 1;
-            if (r.pos_clasificacion === 1) actingPilot.poles += 1;
+            if (!dq) {
+                actingPilot.points += pts;
+                if (r.pos_final === 1) actingPilot.wins += 1;
+                if (r.pos_final > 0 && r.pos_final <= 3) actingPilot.podiums += 1;
+                if (r.pos_clasificacion === 1) actingPilot.poles += 1;
+            }
             if (r.investigating === 1) actingPilot.investigating = 1;
             if (r.sancion == 1) actingPilot.sanciones += 1;
             if (r.amonestacion == 1) actingPilot.amonestaciones += 1;
+            if (r.descalificacion == 1) actingPilot.descalificaciones += 1;
 
-            if (tState) {
+            if (tState && !dq) {
                 tState.points += pts;
                 if (r.pos_final === 1) tState.wins += 1;
                 if (r.pos_final > 0 && r.pos_final <= 3) tState.podiums += 1;
@@ -275,6 +293,54 @@ async function buildAggregatedData() {
             }
         }
     });
+
+    // Reassign fastest lap point when the original FL pilot was disqualified
+    if (dqFlRaceKeys.size > 0) {
+        dqFlRaceKeys.forEach(raceKey => {
+            const [id_circuito, date, division] = raceKey.split('|');
+            const raceResults = resultsData.filter(r =>
+                r.id_circuito === id_circuito &&
+                r.date === date &&
+                r.division == division &&
+                r.descalificacion != 1 &&
+                r.tiempo_vuelta && r.tiempo_vuelta.trim() !== '' && r.tiempo_vuelta.toLowerCase() !== 'n/a'
+            );
+
+            if (raceResults.length === 0) return;
+
+            let best = null;
+            let bestSeconds = Infinity;
+            raceResults.forEach(r => {
+                const timeStr = r.tiempo_vuelta.replace(',', '.');
+                let seconds = Infinity;
+                if (timeStr.includes(':')) {
+                    const parts = timeStr.split(':');
+                    seconds = parseFloat(parts[0]) * 60 + parseFloat(parts[1]);
+                } else {
+                    seconds = parseFloat(timeStr);
+                }
+                if (!isNaN(seconds) && seconds > 0 && seconds < bestSeconds) {
+                    bestSeconds = seconds;
+                    best = r;
+                }
+            });
+
+            if (!best) return;
+
+            const rSeason = (best.temporada || best.season || "2026").toString();
+            const pilotNorm = normalizeName(best.pilot);
+            const flPilot = Array.from(pilotsMap.values()).find(p =>
+                normalizeName(p.name) === pilotNorm &&
+                (p.season || "2026").toString() === rSeason
+            );
+            if (!flPilot) return;
+
+            flPilot.points += FAST_LAP_POINTS;
+            const teamKey = `${flPilot.team}_${flPilot.division}_${flPilot.season}`;
+            const tState = teamsMap.get(teamKey);
+            if (tState) tState.points += FAST_LAP_POINTS;
+        });
+    }
 
     aggregationCache = { pilotsMap, teamsMap, resultsData };
     return aggregationCache;
