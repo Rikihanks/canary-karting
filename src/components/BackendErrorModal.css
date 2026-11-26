@@ -82,13 +82,13 @@
     font-size: 0.95rem;
     cursor: pointer;
     transition: background 0.2s;
-    background: #6750a4;
+    background: var(--accent, #0b5cdc);
     color: #fff;
     width: 100%;
 }
 
 .backend-error-btn-primary:hover {
-    background: #7c6bc4;
+    background: var(--accent-bright, #4f8dff);
 }
 
 .backend-error-btn-primary:active {

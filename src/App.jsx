@@ -1,4 +1,4 @@
-import React, { useState, Suspense, lazy } from 'react';
+import React, { Suspense, lazy } from 'react';
 import { HashRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
@@ -26,10 +26,11 @@ const Inscripcion = lazy(() => import('./pages/Inscripcion'));
 const RaceDetail = lazy(() => import('./pages/RaceDetail'));
 const AssistanceConfirmation = lazy(() => import('./pages/AssistanceConfirmation'));
 const Sorteo = lazy(() => import('./pages/Sorteo'));
+const SorteoStream = lazy(() => import('./pages/SorteoStream'));
+const SorteoSummary = lazy(() => import('./pages/SorteoSummary'));
 const Login = lazy(() => import('./pages/Login'));
 const Teams = lazy(() => import('./pages/Teams'));
 const TeamProfile = lazy(() => import('./pages/TeamProfile'));
-const Inscripcion_Academia = lazy(() => import('./pages/Inscripcion_Academia'));
 const FeatureDisabled = lazy(() => import('./pages/FeatureDisabled'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const AdminResults = lazy(() => import('./pages/AdminResults'));
@@ -42,7 +43,6 @@ const TeamDraw = lazy(() => import('./pages/TeamDraw'));
 const InstallApp = lazy(() => import('./pages/InstallApp'));
 const TeamDrawInput = lazy(() => import('./pages/TeamDrawInput'));
 const Settings = lazy(() => import('./pages/Settings'));
-const News = lazy(() => import('./pages/News'));
 
 const RootRoute = () => {
   const isInstalled = usePWAInstallStatus();
@@ -106,11 +106,6 @@ function App() {
                   <Routes>
                     <Route path="/clasificacion" element={<Home />} />
                     <Route path="/" element={<RootRoute />} />
-                    <Route path="/inscripcion-academia" element={
-                      <FeatureGuard feature="inscripcion-academia">
-                        <Inscripcion_Academia />
-                      </FeatureGuard>
-                    } />
 
                     <Route path="/teams" element={
                       <FeatureGuard feature="teams">
@@ -157,6 +152,14 @@ function App() {
                       </AdminGuard>
                     } />
 
+                    <Route path="/sorteo-stream" element={
+                      <AdminGuard>
+                        <SorteoStream />
+                      </AdminGuard>
+                    } />
+
+                    <Route path="/sorteo-resumen" element={<SorteoSummary />} />
+
                     <Route path="/login" element={
                       <FeatureGuard feature="login">
                         <Login />
@@ -200,7 +203,6 @@ function App() {
                     } />
 
                     <Route path="/votar" element={<VoteDriver />} />
-                    <Route path="/news" element={<News />} />
                     <Route path="/configuracion" element={<Settings />} />
 
                     <Route path="/disabled" element={<FeatureDisabled />} />

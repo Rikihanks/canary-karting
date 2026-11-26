@@ -6,9 +6,9 @@
 
 .share-race-btn,
 .preview-race-btn {
-    background: rgba(251, 191, 36, 0.15);
-    border: 1px solid rgba(251, 191, 36, 0.3);
-    color: #fbbf24;
+    background: rgba(255,212,0, 0.15);
+    border: 1px solid rgba(255,212,0, 0.3);
+    color: #ffd400;
     width: 36px;
     height: 36px;
     border-radius: 12px;
@@ -22,10 +22,10 @@
 }
 
 .share-race-btn:hover {
-    background: #fbbf24;
+    background: #ffd400;
     color: #020617;
     transform: translateY(-2px) scale(1.05);
-    box-shadow: 0 8px 20px rgba(251, 191, 36, 0.3);
+    box-shadow: 0 8px 20px rgba(255,212,0, 0.3);
 }
 
 .preview-race-btn {

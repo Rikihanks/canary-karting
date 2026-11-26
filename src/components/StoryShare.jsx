@@ -23,7 +23,7 @@ const StoryShare = ({ newsItem, onShareComplete, onShareError, debug = false }) 
             const canvas = await html2canvas(templateRef.current, {
                 useCORS: true,
                 allowTaint: false,
-                backgroundColor: '#090d17',
+                backgroundColor: '#04060b',
                 scale: 2,
                 logging: false,
                 width: 450,

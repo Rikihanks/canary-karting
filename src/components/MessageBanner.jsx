@@ -63,7 +63,7 @@ const MessageBanner = () => {
 
                 <div className="banner-content">
                     <div className="message-text">
-                        <i className="fa-solid fa-bullhorn" style={{ marginRight: '12px', color: '#fbbf24', fontSize: '1.2em' }}></i>
+                        <i className="fa-solid fa-bullhorn" style={{ marginRight: '12px', color: '#ffd400', fontSize: '1.2em' }}></i>
                         <span dangerouslySetInnerHTML={{ __html: message }}></span>
                     </div>
                     <button className="action-btn" title="Cerrar">
@@ -84,7 +84,7 @@ const MessageBanner = () => {
                 }}
             >
                 <div className="handle-content">
-                    <i className="fa-solid fa-circle-info" style={{ color: '#fbbf24' }}></i>
+                    <i className="fa-solid fa-circle-info" style={{ color: '#ffd400' }}></i>
                     <span style={{ fontSize: '0.85em', fontWeight: 'bold', color: '#cbd5e1' }}>Hay un mensaje de la organización</span>
                     <i className="fa-solid fa-chevron-down" style={{ fontSize: '0.8em', marginLeft: 'auto', color: '#94a3b8' }}></i>
                 </div>
@@ -109,8 +109,8 @@ const MessageBanner = () => {
 
                 .banner-expanded {
                     /* Dark glass look to match collapsed state */
-                    background: rgba(30, 41, 59, 0.95); 
-                    border: 1px solid rgba(251, 191, 36, 0.3); /* Amber accent border */
+                    background: rgba(14,21,36, 0.95); 
+                    border: 1px solid rgba(255,212,0, 0.3); /* Amber accent border */
                     border-radius: 8px;
                     overflow: hidden;
                     transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
@@ -125,7 +125,7 @@ const MessageBanner = () => {
                     right: -10px;
                     bottom: -20px;
                     font-size: 5rem;
-                    color: rgba(251, 191, 36, 0.05); /* Very subtle watermark */
+                    color: rgba(255,212,0, 0.05); /* Very subtle watermark */
                     transform: rotate(-15deg);
                     pointer-events: none;
                     z-index: 0;
@@ -173,7 +173,7 @@ const MessageBanner = () => {
                 }
 
                 .banner-collapsed {
-                    background: rgba(30, 41, 59, 0.6);
+                    background: rgba(14,21,36, 0.6);
                     border: 1px solid rgba(255, 255, 255, 0.1);
                     margin: 0 10px;
                     border-radius: 6px;
@@ -183,7 +183,7 @@ const MessageBanner = () => {
                 }
 
                 .banner-collapsed:hover {
-                    background: rgba(30, 41, 59, 0.9);
+                    background: rgba(14,21,36, 0.9);
                 }
 
                 .handle-content {
@@ -195,23 +195,23 @@ const MessageBanner = () => {
                 }
 
                 .motd-link {
-                    color: #fbbf24;
+                    color: #ffd400;
                     font-weight: 700;
                     text-decoration: underline;
                     text-underline-offset: 4px;
                     transition: all 0.2s;
                     padding: 2px 6px;
                     border-radius: 4px;
-                    background: rgba(251, 191, 36, 0.1);
+                    background: rgba(255,212,0, 0.1);
                     display: inline-block;
                 }
 
                 .motd-link:hover {
-                    background: #fbbf24;
-                    color: #0f172a;
+                    background: #ffd400;
+                    color: #05070d;
                     text-decoration: none;
                     transform: translateY(-1px);
-                    box-shadow: 0 4px 8px rgba(251, 191, 36, 0.3);
+                    box-shadow: 0 4px 8px rgba(255,212,0, 0.3);
                 }
             `}</style>
         </div>

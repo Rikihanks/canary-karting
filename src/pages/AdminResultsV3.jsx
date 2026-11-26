@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getCalendarData } from '../services/data';
-import { getLeaderboardDataV2 } from '../services/dataAggregation';
+import { getLeaderboardData } from '../services/dataAggregation';
 import { saveResultToBackend, getTableSchemaV3, getBackendData } from '../services/backendService';
 import './AdminResults.css';
 import './AdminResultsV3.css';
@@ -25,7 +25,7 @@ const AdminResultsV3 = () => {
             try {
                 const [calendar, allPilots, schema] = await Promise.all([
                     getCalendarData(),
-                    getLeaderboardDataV2(),
+                    getLeaderboardData(),
                     getTableSchemaV3('results')
                 ]);
                 setRaces(calendar.filter(r => r.terminada == 1 || r.activa == 1));
@@ -276,7 +276,7 @@ const AdminResultsV3 = () => {
 
                                     {/* Custom Columns Section */}
                                     {customCols.length > 0 && (
-                                        <div className="custom-fields-area" style={{ marginTop: '15px', padding: '10px', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', border: '1px dashed #475569' }}>
+                                        <div className="custom-fields-area" style={{ marginTop: '15px', padding: '10px', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', border: '1px dashed #33415c' }}>
                                             <small style={{ color: 'var(--accent)', fontWeight: 'bold', display: 'block', marginBottom: '10px' }}>CAMPOS PERSONALIZADOS (SQL)</small>
                                             <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                                                 {customCols.map(col => (

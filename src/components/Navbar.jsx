@@ -92,7 +92,7 @@ const Navbar = () => {
         // { to: "/inscripcion", label: "📝 Preinscripción", feature: "inscripcion" },
         { to: "/votar", label: "🗳️ Piloto del día" },
         { to: "/races", label: "🏎️ Calendario Carreras", feature: "races" },
-        { to: "/inscripcion-academia", label: "📝 Academia", feature: "inscripcion-academia" },
+        { to: "/sorteo-resumen", label: "🏁 Resumen Sorteo" },
         { to: "https://drive.google.com/file/d/1dsxBpYSdYimvLtnnlaab-4KDTN9g1-z5/view?usp=sharing", label: "📃 Reglamento 2026", external: true },
         { to: "/install", label: "📱 Instalar App", hidden: isInstalled, className: "flash-animation" },
     ];

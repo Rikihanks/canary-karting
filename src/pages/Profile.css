@@ -35,7 +35,7 @@
 }
 
 .stats-section {
-    background: rgba(30, 41, 59, 0.4);
+    background: rgba(14,21,36, 0.4);
     border: 1px solid rgba(255, 255, 255, 0.05);
     border-radius: 20px;
     padding: 14px;
@@ -44,7 +44,7 @@
 
 /* Hero Section */
 .driver-hero {
-    background: linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.9) 100%);
+    background: linear-gradient(135deg, rgba(14,21,36, 0.8) 0%, rgba(5,7,13, 0.9) 100%);
     border-radius: 24px;
     padding: 30px 20px;
     text-align: center;
@@ -69,8 +69,23 @@
     content: '';
     position: absolute;
     top: 0; left: 0; right: 0; height: 4px;
-    background: linear-gradient(90deg, var(--accent), #ffde39, var(--accent));
+    background: var(--ck-gradient-brand);
     z-index: 2;
+}
+
+.driver-hero::after {
+    content: '';
+    position: absolute;
+    right: -20px;
+    top: 14px;
+    width: 140px;
+    height: 16px;
+    background-image: conic-gradient(from 90deg, rgba(226, 232, 240, 0.6) 0 25%, transparent 0 50%, rgba(226, 232, 240, 0.6) 0 75%, transparent 0);
+    background-size: 16px 16px;
+    transform: rotate(-35deg);
+    opacity: 0.25;
+    pointer-events: none;
+    z-index: 0;
 }
 
 .hero-content {
@@ -100,14 +115,16 @@
 
 .driver-name-hero {
     font-family: 'Russo One', sans-serif;
+    font-style: italic;
     font-size: 2.2rem;
     margin: 0;
-    background: linear-gradient(180deg, #fff, #cbd5e1);
+    background: linear-gradient(180deg, #fff, var(--accent-bright));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     text-transform: uppercase;
     letter-spacing: 1px;
     line-height: 1.1;
+    transform: skewX(var(--ck-skew));
 }
 
 .team-name-badge {
@@ -119,14 +136,14 @@
 
 .division-badge {
     display: inline-block;
-    background: rgba(59, 130, 246, 0.15);
+    background: rgba(11,92,220, 0.15);
     color: var(--accent);
     padding: 6px 16px;
     border-radius: 20px;
     font-weight: 700;
     font-size: 0.9rem;
     margin-top: 8px;
-    border: 1px solid rgba(59, 130, 246, 0.3);
+    border: 1px solid rgba(11,92,220, 0.3);
 }
 
 .total-points-hero {
@@ -145,7 +162,7 @@
 .points-val {
     font-family: 'Russo One', sans-serif;
     font-size: 2.5rem;
-    color: #fbbf24;
+    color: #ffd400;
     line-height: 1;
 }
 
@@ -172,14 +189,14 @@
 }
 
 .championship-section.gold-tier {
-    background: linear-gradient(135deg, #F59E0B 0%, #B45309 100%);
-    box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4);
+    background: linear-gradient(135deg, #e0b800 0%, #b38f00 100%);
+    box-shadow: 0 10px 30px rgba(224,184,0, 0.4);
     border: 2px solid rgba(255, 255, 255, 0.2);
     animation: pulseGlow 3s infinite ease-in-out;
 }
 
 .championship-section.gray-tier {
-    background: rgba(30, 41, 59, 0.4);
+    background: rgba(14,21,36, 0.4);
     border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
@@ -198,9 +215,9 @@
 }
 
 @keyframes pulseGlow {
-    0% { box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4); }
-    50% { box-shadow: 0 10px 40px rgba(245, 158, 11, 0.7); }
-    100% { box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4); }
+    0% { box-shadow: 0 10px 30px rgba(224,184,0, 0.4); }
+    50% { box-shadow: 0 10px 40px rgba(224,184,0, 0.7); }
+    100% { box-shadow: 0 10px 30px rgba(224,184,0, 0.4); }
 }
 
 .championship-section.gold-tier::before {
@@ -270,7 +287,7 @@
 }
 
 .stat-card {
-    background: #1e293b;
+    background: #0e1524;
     border-radius: 10px;
     padding: 10px 12px;
     display: flex;
@@ -285,15 +302,15 @@
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
 }
 
-.stat-card.gold { background: linear-gradient(145deg, #1e293b, rgba(251, 191, 36, 0.1)); border-bottom: 3px solid #fbbf24; }
-.stat-card.silver { background: linear-gradient(145deg, #1e293b, rgba(148, 163, 184, 0.1)); border-bottom: 3px solid #94a3b8; }
-.stat-card.purple { background: linear-gradient(145deg, #1e293b, rgba(168, 85, 247, 0.1)); border-bottom: 3px solid #a855f7; }
-.stat-card.orange { background: linear-gradient(145deg, #1e293b, rgba(249, 115, 22, 0.1)); border-bottom: 3px solid #f97316; }
-.stat-card.dotd { background: linear-gradient(145deg, #1e293b, rgba(39, 36, 251, 0.1)); border-bottom: 3px solid #244bfbff; border-top: 0 }
+.stat-card.gold { background: linear-gradient(145deg, #0e1524, rgba(255,212,0, 0.1)); border-bottom: 3px solid #ffd400; }
+.stat-card.silver { background: linear-gradient(145deg, #0e1524, rgba(148, 163, 184, 0.1)); border-bottom: 3px solid #94a3b8; }
+.stat-card.purple { background: linear-gradient(145deg, #0e1524, rgba(168, 85, 247, 0.1)); border-bottom: 3px solid #a855f7; }
+.stat-card.orange { background: linear-gradient(145deg, #0e1524, rgba(249, 115, 22, 0.1)); border-bottom: 3px solid #f97316; }
+.stat-card.dotd { background: linear-gradient(145deg, #0e1524, rgba(11,92,220, 0.1)); border-bottom: 3px solid #0b5cdc; border-top: 0 }
 
 .kart-history-section {
     margin-top: 24px;
-    background: #1e293b;
+    background: #0e1524;
     border-radius: 10px;
     padding: 16px 20px 20px;
     border: 1px solid rgba(255, 255, 255, 0.05);
@@ -320,8 +337,8 @@
     font-family: 'Russo One', sans-serif;
     font-size: 1rem;
     color: var(--accent);
-    background: rgba(59, 130, 246, 0.1);
-    border: 1px solid rgba(59, 130, 246, 0.2);
+    background: rgba(11,92,220, 0.1);
+    border: 1px solid rgba(11,92,220, 0.2);
     padding: 4px 12px;
     border-radius: 8px;
     min-width: 38px;
@@ -340,7 +357,7 @@
     margin-right: 10px;
 }
 
-.gold .stat-icon-wrapper { color: #fbbf24; }
+.gold .stat-icon-wrapper { color: #ffd400; }
 .silver .stat-icon-wrapper { color: #94a3b8; }
 .purple .stat-icon-wrapper { color: #a855f7; }
 .orange .stat-icon-wrapper { color: #f97316; }
@@ -372,8 +389,8 @@
     margin-bottom: 5px;
 }
 
-.penalty-card.red { background: linear-gradient(145deg, #1e293b, rgba(239, 68, 68, 0.1)); border-bottom: 3px solid #ef4444; }
-.penalty-card.yellow { background: linear-gradient(145deg, #1e293b, rgba(234, 179, 8, 0.1)); border-bottom: 3px solid #eab308; }
+.penalty-card.red { background: linear-gradient(145deg, #0e1524, rgba(239, 68, 68, 0.1)); border-bottom: 3px solid #ef4444; }
+.penalty-card.yellow { background: linear-gradient(145deg, #0e1524, rgba(234, 179, 8, 0.1)); border-bottom: 3px solid #eab308; }
 .penalty-card.red .stat-icon-wrapper { color: #ef4444; }
 .penalty-card.yellow .stat-icon-wrapper { color: #eab308; }
 
@@ -396,7 +413,7 @@
 }
 
 .modal-content {
-    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    background: linear-gradient(135deg, #0e1524 0%, #05070d 100%);
     padding: 2rem;
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 24px;
@@ -438,7 +455,7 @@
 @media (hover: hover) {
     .close-button:hover {
         color: var(--accent);
-        background: rgba(59, 130, 246, 0.1);
+        background: rgba(11,92,220, 0.1);
         transform: rotate(90deg);
     }
 }
@@ -460,7 +477,7 @@
 }
 
 .event-card {
-    background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
+    background: linear-gradient(135deg, rgba(14,21,36, 0.8), rgba(5,7,13, 0.9));
     border-radius: 20px;
     padding: 1.5rem;
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -483,13 +500,13 @@
     .event-card:hover {
         transform: translateY(-4px);
         box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
-        border-color: rgba(59, 130, 246, 0.3);
+        border-color: rgba(11,92,220, 0.3);
     }
 }
 
 .best-lap-card {
     border-color: #a855f7;
-    background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(15, 23, 42, 0.9));
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(5,7,13, 0.9));
 }
 
 .best-lap-card::before {
@@ -591,8 +608,8 @@
 }
 
 .stat-box.points-box {
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(168, 85, 247, 0.1));
-    border-color: rgba(59, 130, 246, 0.3);
+    background: linear-gradient(135deg, rgba(11,92,220, 0.1), rgba(168, 85, 247, 0.1));
+    border-color: rgba(11,92,220, 0.3);
 }
 
 .stat-icon {

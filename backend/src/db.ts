@@ -48,6 +48,37 @@ export function initDatabase(): void {
             notified_pilots INTEGER DEFAULT 0,
             PRIMARY KEY (id_circuito, fecha, division)
         );
+
+        CREATE TABLE IF NOT EXISTS sorteos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            division INTEGER NOT NULL,
+            season TEXT DEFAULT '2026',
+            idempotency_key TEXT NOT NULL UNIQUE,
+            karts_json TEXT NOT NULL,
+            reservas_json TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE TABLE IF NOT EXISTS sorteo_carreras (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sorteo_id INTEGER NOT NULL REFERENCES sorteos(id) ON DELETE CASCADE,
+            numero INTEGER NOT NULL CHECK (numero >= 1 AND numero <= 3),
+            UNIQUE (sorteo_id, numero)
+        );
+        CREATE TABLE IF NOT EXISTS sorteo_asignaciones (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            carrera_id INTEGER NOT NULL REFERENCES sorteo_carreras(id) ON DELETE CASCADE,
+            piloto_nombre TEXT,
+            piloto_team TEXT,
+            piloto_division INTEGER,
+            piloto_season TEXT,
+            nombre TEXT NOT NULL,
+            kart_numero TEXT NOT NULL,
+            orden INTEGER NOT NULL CHECK (orden >= 1 AND orden <= 10),
+            UNIQUE (carrera_id, kart_numero),
+            UNIQUE (carrera_id, orden),
+            FOREIGN KEY (piloto_nombre, piloto_team, piloto_division, piloto_season)
+                REFERENCES pilots(name, team, division, season)
+        );
     `);
 
     try {

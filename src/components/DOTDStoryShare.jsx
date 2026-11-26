@@ -23,7 +23,7 @@ const DOTDStoryShare = ({ winner, division, totalVotes, onShareComplete, onShare
 
             const canvas = await html2canvas(templateRef.current, {
                 useCORS: true,
-                backgroundColor: '#090d17',
+                backgroundColor: '#04060b',
 
                 scale: Math.max(3, window.devicePixelRatio),
 

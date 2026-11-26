@@ -4,7 +4,7 @@
 .disabled-state {
     text-align: center;
     padding: 60px 30px;
-    background: linear-gradient(135deg, rgba(30, 41, 59, 0.4) 0%, rgba(15, 23, 42, 0.6) 100%);
+    background: linear-gradient(135deg, rgba(14,21,36, 0.4) 0%, rgba(5,7,13, 0.6) 100%);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border-radius: 35px;
@@ -146,9 +146,9 @@
 
 .winner-crown {
     font-size: 3rem;
-    color: #fbbf24;
+    color: #ffd400;
     margin-bottom: 20px;
-    filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.4));
+    filter: drop-shadow(0 0 10px rgba(255,212,0, 0.4));
 }
 
 .winners-list {
@@ -160,15 +160,15 @@
 }
 
 .winner-card {
-    background: linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.9) 100%);
-    border: 2px solid #fbbf24;
+    background: linear-gradient(135deg, rgba(14,21,36, 0.8) 0%, rgba(5,7,13, 0.9) 100%);
+    border: 2px solid #ffd400;
     border-radius: 25px;
     padding: 25px;
     display: flex;
     align-items: center;
     gap: 25px;
     text-align: left;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.4), 0 0 20px rgba(251, 191, 36, 0.2);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4), 0 0 20px rgba(255,212,0, 0.2);
     animation: winnerFloat 3s ease-in-out infinite;
 }
 
@@ -190,15 +190,15 @@
     border-radius: 50%;
     object-fit: cover;
     object-position: top;
-    border: 3px solid #fbbf24;
+    border: 3px solid #ffd400;
 }
 
 .winner-trophy {
     position: absolute;
     bottom: -5px;
     right: -5px;
-    background: #fbbf24;
-    color: #0f172a;
+    background: #ffd400;
+    color: #05070d;
     width: 32px;
     height: 32px;
     border-radius: 50%;
@@ -206,7 +206,7 @@
     align-items: center;
     justify-content: center;
     font-size: 1rem;
-    border: 2px solid #0f172a;
+    border: 2px solid #05070d;
     box-shadow: 0 2px 5px rgba(0,0,0,0.5);
 }
 
@@ -217,7 +217,7 @@
 .winner-name {
     font-family: 'Russo One', sans-serif;
     font-size: 1.5rem;
-    color: #fbbf24;
+    color: #ffd400;
     line-height: 1.2;
     margin-bottom: 5px;
 }
@@ -241,8 +241,8 @@
 }
 
 .tie-indicator-mini {
-    background: linear-gradient(90deg, #fbbf24 0%, #f59e0b 100%);
-    color: #0f172a;
+    background: linear-gradient(90deg, #ffd400 0%, #e0b800 100%);
+    color: #05070d;
     padding: 6px 15px;
     border-radius: 50px;
     font-family: 'Russo One', sans-serif;
@@ -253,15 +253,15 @@
     gap: 8px;
     margin: 0 auto 10px;
     width: fit-content;
-    box-shadow: 0 0 15px rgba(251, 191, 36, 0.4);
+    box-shadow: 0 0 15px rgba(255,212,0, 0.4);
     letter-spacing: 1px;
     animation: pulse 2s infinite;
 }
 
 @keyframes pulse {
-    0% { transform: scale(1); box-shadow: 0 0 15px rgba(251, 191, 36, 0.4); }
-    50% { transform: scale(1.05); box-shadow: 0 0 25px rgba(251, 191, 36, 0.6); }
-    100% { transform: scale(1); box-shadow: 0 0 15px rgba(251, 191, 36, 0.4); }
+    0% { transform: scale(1); box-shadow: 0 0 15px rgba(255,212,0, 0.4); }
+    50% { transform: scale(1.05); box-shadow: 0 0 25px rgba(255,212,0, 0.6); }
+    100% { transform: scale(1); box-shadow: 0 0 15px rgba(255,212,0, 0.4); }
 }
 
 .fade-in {
@@ -269,8 +269,8 @@
 }
 
 .already-voted-msg {
-    background: rgba(59, 130, 246, 0.1);
-    border: 1px solid rgba(59, 130, 246, 0.3);
+    background: rgba(11,92,220, 0.1);
+    border: 1px solid rgba(11,92,220, 0.3);
     color: var(--accent);
     padding: 12px 20px;
     border-radius: 12px;
@@ -352,17 +352,17 @@
 
 /* Spoiler Face Styling */
 .face-front {
-    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-    border: 2px dashed rgba(251, 191, 36, 0.3);
+    background: linear-gradient(135deg, #0e1524 0%, #05070d 100%);
+    border: 2px dashed rgba(255,212,0, 0.3);
     padding: 30px;
     box-shadow: 0 10px 20px rgba(0,0,0,0.3);
     transition: all 0.3s;
 }
 
 .reveal-card-container:active .face-front:not(.is-locked .face-front) {
-    border-color: #fbbf24;
-    background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
-    box-shadow: 0 0 20px rgba(251, 191, 36, 0.2);
+    border-color: #ffd400;
+    background: linear-gradient(135deg, #16233d 0%, #0a0f1a 100%);
+    box-shadow: 0 0 20px rgba(255,212,0, 0.2);
 }
 
 .spoiler-content {
@@ -374,7 +374,7 @@
 
 .mystery-icon {
     font-size: 2.5rem;
-    color: #fbbf24;
+    color: #ffd400;
     opacity: 0.6;
     animation: pulseIcon 2s infinite;
 }
@@ -388,13 +388,13 @@
 }
 
 .is-locked .face-front {
-    background: #0f172a;
+    background: #05070d;
     border-color: rgba(255,255,255,0.05);
     opacity: 0.5;
 }
 
 .is-locked .mystery-icon {
-    color: #475569;
+    color: #33415c;
     animation: none;
 }
 
@@ -416,8 +416,8 @@
 }
 
 .winner-card-mini {
-    background: linear-gradient(135deg, rgba(30, 41, 59, 1) 0%, rgba(15, 23, 42, 1) 100%);
-    border: 2px solid #fbbf24;
+    background: linear-gradient(135deg, rgba(14,21,36, 1) 0%, rgba(5,7,13, 1) 100%);
+    border: 2px solid #ffd400;
     border-radius: 20px;
     padding: 15px;
     display: flex;
@@ -473,7 +473,7 @@
 }
 
 .vote-card-inner {
-    background: linear-gradient(135deg, rgba(30, 41, 59, 0.4) 0%, rgba(15, 23, 42, 0.6) 100%);
+    background: linear-gradient(135deg, rgba(14,21,36, 0.4) 0%, rgba(5,7,13, 0.6) 100%);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -505,10 +505,10 @@
 
 .vote-card-inner:active {
     transform: translateY(-8px) scale(1.02);
-    border-color: rgba(59, 130, 246, 0.4);
+    border-color: rgba(11,92,220, 0.4);
     box-shadow: 
         0 20px 40px rgba(0, 0, 0, 0.4),
-        inset 0 0 15px rgba(59, 130, 246, 0.1);
+        inset 0 0 15px rgba(11,92,220, 0.1);
 }
 
 .driver-img-wrapper {
@@ -544,7 +544,7 @@
     object-position: top;
     border: 2px solid rgba(255, 255, 255, 0.1);
     transition: all 0.3s;
-    background: #0f172a;
+    background: #05070d;
 }
 
 .vote-card:active .driver-img {
@@ -555,10 +555,10 @@
 .winner-card-mini-link {
     text-decoration: none;
     color: inherit;
-    background: linear-gradient(135deg, rgba(30, 41, 59, 0.4) 0%, rgba(15, 23, 42, 0.6) 100%);
+    background: linear-gradient(135deg, rgba(14,21,36, 0.4) 0%, rgba(5,7,13, 0.6) 100%);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(251, 191, 36, 0.3);
+    border: 1px solid rgba(255,212,0, 0.3);
     border-radius: 30px;
     padding: 30px 20px 25px;
     display: flex;
@@ -579,10 +579,10 @@
 
 .winner-card-mini-link:active {
     transform: scale(0.97) translateY(-3px);
-    border-color: #fbbf24;
+    border-color: #ffd400;
     box-shadow: 
         0 15px 35px rgba(0, 0, 0, 0.5),
-        0 0 20px rgba(251, 191, 36, 0.2);
+        0 0 20px rgba(255,212,0, 0.2);
 }
 
 /* Spotlight effect */
@@ -593,7 +593,7 @@
     transform: translateX(-50%);
     width: 150px;
     height: 150px;
-    background: radial-gradient(circle at center, rgba(251, 191, 36, 0.1) 0%, transparent 70%);
+    background: radial-gradient(circle at center, rgba(255,212,0, 0.1) 0%, transparent 70%);
     pointer-events: none;
     z-index: 0;
 }
@@ -603,21 +603,21 @@
     height: 110px;
     border-radius: 50%;
     padding: 5px;
-    background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), transparent);
-    border: 2px solid rgba(251, 191, 36, 0.3);
+    background: linear-gradient(135deg, rgba(255,212,0, 0.2), transparent);
+    border: 2px solid rgba(255,212,0, 0.3);
     flex-shrink: 0;
     position: relative;
     z-index: 1;
     box-shadow: 
         0 8px 20px rgba(0,0,0,0.4),
-        0 0 15px rgba(251, 191, 36, 0.1);
+        0 0 15px rgba(255,212,0, 0.1);
     transition: transform 0.4s;
 }
 
 .winner-card-mini-link:active .winner-img-container {
     transform: scale(1.05);
-    border-color: #fbbf24;
-    box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+    border-color: #ffd400;
+    box-shadow: 0 0 20px rgba(255,212,0, 0.3);
 }
 
 .winner-card-mini-link .winner-img-container img {
@@ -625,15 +625,15 @@
     height: 100%;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid rgba(251, 191, 36, 0.5);
+    border: 2px solid rgba(255,212,0, 0.5);
 }
 
 .winner-card-mini-link .winner-trophy {
     position: absolute;
     bottom: 0;
     right: 0;
-    background: #fbbf24;
-    color: #0f172a;
+    background: #ffd400;
+    color: #05070d;
     width: 34px;
     height: 34px;
     border-radius: 50%;
@@ -641,7 +641,7 @@
     align-items: center;
     justify-content: center;
     font-size: 1rem;
-    border: 3px solid #0f172a;
+    border: 3px solid #05070d;
     box-shadow: 0 4px 8px rgba(0,0,0,0.5);
 }
 
@@ -655,7 +655,7 @@
     font-family: 'Russo One', sans-serif;
     font-size: 1.5rem;
     line-height: 1.2;
-    color: #fbbf24;
+    color: #ffd400;
     margin-bottom: 6px;
     text-shadow: 0 2px 8px rgba(0,0,0,0.4);
     text-transform: uppercase;
@@ -674,8 +674,8 @@
 
 .winner-card-mini-link .winner-votes {
     display: inline-block;
-    background: rgba(251, 191, 36, 0.1);
-    border: 1px solid rgba(251, 191, 36, 0.2);
+    background: rgba(255,212,0, 0.1);
+    border: 1px solid rgba(255,212,0, 0.2);
     padding: 5px 14px;
     border-radius: 10px;
     font-weight: 800;
@@ -691,8 +691,8 @@
 }
 
 .winner-share-btn {
-    background: #fbbf24;
-    color: #0f172a;
+    background: #ffd400;
+    color: #05070d;
     border: none;
     padding: 8px 16px;
     border-radius: 12px;
@@ -709,7 +709,7 @@
 
 .winner-share-btn:active {
     transform: scale(0.95);
-    background: #f59e0b;
+    background: #e0b800;
 }
 
 .winner-preview-btn {
@@ -790,7 +790,7 @@
     background: var(--accent);
     border-color: var(--accent);
     transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+    box-shadow: 0 5px 15px rgba(11,92,220, 0.4);
 }
 
 .vote-btn.voted {
@@ -819,7 +819,7 @@
 }
 
 .success-modal {
-    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    background: linear-gradient(135deg, #0e1524 0%, #05070d 100%);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 30px;
     padding: 40px;
@@ -838,9 +838,9 @@
 .success-icon {
     width: 80px;
     height: 80px;
-    background: rgba(251, 191, 36, 0.1);
-    border: 2px solid #fbbf24;
-    color: #fbbf24;
+    background: rgba(255,212,0, 0.1);
+    border: 2px solid #ffd400;
+    color: #ffd400;
     border-radius: 50%;
     display: flex;
     align-items: center;

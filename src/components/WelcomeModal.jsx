@@ -1,36 +1,13 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
 
 const WelcomeModal = ({ isOpen, onClose }) => {
-    const navigate = useNavigate();
-
     if (!isOpen) return null;
-
-    const handleChoice = (path) => {
-        navigate(path);
-        onClose();
-    };
 
     return (
         <div className="welcome-modal-overlay">
             <div className="welcome-modal-content">
                 <div className="welcome-modal-header">
                     <h2>¡Bienvenido a Canary Karting!</h2>
-                </div>
-
-                <div className="welcome-modal-actions">
-                    <button
-                        className="modal-btn academia-btn"
-                        onClick={() => handleChoice('/inscripcion-academia')}
-                    >
-                        <div className="btn-icon">
-                            <i className="fa-solid fa-graduation-cap"></i>
-                        </div>
-                        <div className="btn-text">
-                            <span className="btn-title">Academia</span>
-                            <span className="btn-subtitle">Aprende y mejora tus tiempos</span>
-                        </div>
-                    </button>
                 </div>
 
                 <button className="modal-close-text" onClick={onClose}>
@@ -55,14 +32,14 @@ const WelcomeModal = ({ isOpen, onClose }) => {
                 }
 
                 .welcome-modal-content {
-                    background: #1e293b;
+                    background: #0e1524;
                     border: 1px solid rgba(255, 255, 255, 0.1);
                     border-radius: 24px;
                     padding: 40px;
                     width: 90%;
                     max-width: 500px;
                     text-align: center;
-                    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 20px rgba(59, 130, 246, 0.2);
+                    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 20px rgba(11,92,220, 0.2);
                     animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
                 }
 
@@ -116,7 +93,7 @@ const WelcomeModal = ({ isOpen, onClose }) => {
                     justify-content: center;
                     align-items: center;
                     font-size: 1.5rem;
-                    background: rgba(59, 130, 246, 0.1);
+                    background: rgba(11,92,220, 0.1);
                     color: var(--accent);
                 }
 
@@ -137,22 +114,10 @@ const WelcomeModal = ({ isOpen, onClose }) => {
                 }
 
                 .competition-btn:hover {
-                    background: rgba(59, 130, 246, 0.1);
-                    border-color: rgba(59, 130, 246, 0.4);
+                    background: rgba(11,92,220, 0.1);
+                    border-color: rgba(11,92,220, 0.4);
                     transform: translateY(-2px);
-                    box-shadow: 0 10px 20px -10px rgba(59, 130, 246, 0.5);
-                }
-
-                .academia-btn:hover {
-                    background: rgba(16, 185, 129, 0.1);
-                    border-color: rgba(16, 185, 129, 0.4);
-                    transform: translateY(-2px);
-                    box-shadow: 0 10px 20px -10px rgba(16, 185, 129, 0.5);
-                }
-
-                .academia-btn .btn-icon {
-                    background: rgba(16, 185, 129, 0.1);
-                    color: #10b981;
+                    box-shadow: 0 10px 20px -10px rgba(11,92,220, 0.5);
                 }
 
                 .modal-close-text {

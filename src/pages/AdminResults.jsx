@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { getCalendarData, fetchWithRetry, RESULTS_V2_EXEC } from '../services/data';
-import { getLeaderboardDataV2, getResultsDataV2 } from '../services/dataAggregation';
-import { saveResultToBackend, USE_V3 } from '../services/backendService';
+import { getCalendarData } from '../services/data';
+import { getLeaderboardData, getResultsData } from '../services/dataAggregation';
+import { saveResultToBackend } from '../services/backendService';
 import './AdminResults.css';
 
 const AdminResults = () => {
@@ -36,7 +36,7 @@ const AdminResults = () => {
             try {
                 const [calendar, allPilots] = await Promise.all([
                     getCalendarData(),
-                    getLeaderboardDataV2()
+                    getLeaderboardData()
                 ]);
                 setRaces(calendar.filter(r => r.terminada == 1 || r.activa == 1));
                 setPilots(allPilots.sort((a, b) => a.name.localeCompare(b.name)));
@@ -52,7 +52,7 @@ const AdminResults = () => {
     const fetchResultsForRace = async (race) => {
         setLoading(true);
         try {
-            const allResults = await getResultsDataV2(true); // skip cache
+            const allResults = await getResultsData(true); // skip cache
             const filtered = allResults.filter(r =>
                 r.id_circuito === race.id_circuito &&
                 r.date === race.fecha &&
@@ -114,49 +114,21 @@ const AdminResults = () => {
     const handleDelete = async () => {
         if (!editingRecord || !window.confirm(`¿Seguro que quieres borrar el resultado de ${editingRecord.pilot}?`)) return;
 
-        let success = false;
         try {
-            if (USE_V3) {
-                try {
-                    await saveResultToBackend({
-                        action: 'deleteResult',
-                        pilot: editingRecord.pilot,
-                        id_circuito: selectedRace.id_circuito,
-                        fecha: selectedRace.fecha,
-                        division: selectedRace.division,
-                        email: adminEmail
-                    });
-                    success = true;
-                    console.log("V3 Delete successful");
-                } catch (v3Err) {
-                    console.warn("V3 Delete failed, attempting V2 fallback", v3Err);
-                }
-            }
-
-            if (!success) {
-                await fetch(RESULTS_V2_EXEC, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain' },
-                    body: JSON.stringify({
-                        action: 'deleteResult',
-                        pilot: editingRecord.pilot,
-                        id_circuito: selectedRace.id_circuito,
-                        fecha: selectedRace.fecha,
-                        division: selectedRace.division,
-                        email: adminEmail
-                    })
-                });
-                success = true;
-                console.log("V2 Delete successful");
-            }
-
+            await saveResultToBackend({
+                action: 'deleteResult',
+                pilot: editingRecord.pilot,
+                id_circuito: selectedRace.id_circuito,
+                fecha: selectedRace.fecha,
+                division: selectedRace.division,
+                email: adminEmail
+            });
             alert("Resultado borrado");
             resetForm();
             fetchResultsForRace(selectedRace);
         } catch (err) {
             console.error(err);
-            alert("Error al borrar en ambos backends (V3/V2)");
+            alert("Error al borrar el resultado");
         } finally {
             setSubmitting(false);
         }
@@ -174,7 +146,6 @@ const AdminResults = () => {
         e.preventDefault();
         if (!selectedRace || !formData.pilot) return;
 
-        let success = false;
         try {
             const payload = {
                 action: editingRecord ? 'updateResult' : 'addResult',
@@ -185,33 +156,14 @@ const AdminResults = () => {
                 email: adminEmail
             };
 
-            if (USE_V3) {
-                try {
-                    await saveResultToBackend(payload);
-                    success = true;
-                    console.log("V3 Save successful");
-                } catch (v3Err) {
-                    console.warn("V3 Save failed, attempting V2 fallback", v3Err);
-                }
-            }
-
-            if (!success) {
-                await fetch(RESULTS_V2_EXEC, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain' },
-                    body: JSON.stringify(payload)
-                });
-                success = true;
-                console.log("V2 Save successful");
-            }
+            await saveResultToBackend(payload);
 
             alert(editingRecord ? "Resultado actualizado" : "Resultado guardado");
             resetForm();
             fetchResultsForRace(selectedRace);
         } catch (err) {
             console.error(err);
-            alert("Error al guardar en ambos backends (V3/V2)");
+            alert("Error al guardar el resultado");
         } finally {
             setSubmitting(false);
         }

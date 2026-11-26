@@ -131,7 +131,7 @@ const AdminEntityManagerV3 = () => {
                                 style={{
                                     background: selectedTable === key ? 'var(--accent)' : 'rgba(255,255,255,0.05)',
                                     color: selectedTable === key ? '#fff' : 'var(--accent)',
-                                    border: selectedTable === key ? 'none' : '1px solid rgba(59, 130, 246, 0.3)'
+                                    border: selectedTable === key ? 'none' : '1px solid rgba(11,92,220, 0.3)'
                                 }}
                             >
                                 <i className={`fa-solid ${TABLE_CONFIG[key].icon}`}></i> {TABLE_CONFIG[key].label}
@@ -205,13 +205,13 @@ const AdminEntityManagerV3 = () => {
                                 placeholder="Buscar..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #334155', background: '#0f172a', color: '#fff', fontSize: '0.9rem' }}
+                                style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #1e2c48', background: '#05070d', color: '#fff', fontSize: '0.9rem' }}
                             />
                         </div>
                         <div className="results-mini-list" style={{ maxHeight: '600px', overflowX: 'auto', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '8px' }}>
                             {loading ? <p style={{ padding: '20px' }}>Cargando...</p> : (
                                 <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
-                                    <thead style={{ position: 'sticky', top: 0, background: '#1e293b', zIndex: 1 }}>
+                                    <thead style={{ position: 'sticky', top: 0, background: '#0e1524', zIndex: 1 }}>
                                         <tr>
                                             {/* Dynamic columns based on table */}
                                             {selectedTable === 'pilots' ? (

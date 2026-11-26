@@ -188,16 +188,19 @@ const AdminDashboard = () => {
                         <Link to="/sorteo" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', padding: '12px 16px', borderRadius: '8px', color: 'white', fontWeight: 'bold' }}>
                             <i className="fa-solid fa-ticket"></i> Sorteo de Karts (Admin)
                         </Link>
+                        <Link to="/sorteo-stream" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none', background: 'rgba(239, 68, 68, 0.2)', border: '1px solid #ef4444', padding: '12px 16px', borderRadius: '8px', color: 'white', fontWeight: 'bold' }}>
+                            <i className="fa-solid fa-tower-broadcast"></i> Sorteo en Directo (Stream)
+                        </Link>
                         <Link to="/admin-asistencia" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none', background: 'rgba(16, 185, 129, 0.2)', border: '1px solid #10b981', padding: '12px 16px', borderRadius: '8px', color: 'white', fontWeight: 'bold' }}>
                             <i className="fa-solid fa-check-to-slot"></i> Panel de Asistencia
                         </Link>
                         <Link to="/admin-results-v3" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none', background: 'rgba(16, 185, 129, 0.2)', border: '1px solid #10b981', padding: '12px 16px', borderRadius: '8px', color: 'white', fontWeight: 'bold' }}>
                             <i className="fa-solid fa-bolt"></i> Gestión Resultados V3 PRO
                         </Link>
-                        <Link to="/admin-entities" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none', background: 'rgba(59, 130, 246, 0.2)', border: '1px solid var(--accent)', padding: '12px 16px', borderRadius: '8px', color: 'white', fontWeight: 'bold' }}>
+                        <Link to="/admin-entities" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none', background: 'rgba(11,92,220, 0.2)', border: '1px solid var(--accent)', padding: '12px 16px', borderRadius: '8px', color: 'white', fontWeight: 'bold' }}>
                             <i className="fa-solid fa-id-card"></i> Pilotos, Equipos y Carreras V3
                         </Link>
-                        <Link to="/admin-db" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none', background: 'rgba(245, 158, 11, 0.2)', border: '1px solid #f59e0b', padding: '12px 16px', borderRadius: '8px', color: 'white', fontWeight: 'bold' }}>
+                        <Link to="/admin-db" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none', background: 'rgba(224,184,0, 0.2)', border: '1px solid #e0b800', padding: '12px 16px', borderRadius: '8px', color: 'white', fontWeight: 'bold' }}>
                             <i className="fa-solid fa-database"></i> Database SQL Manager
                         </Link>
                     </div>
@@ -210,7 +213,7 @@ const AdminDashboard = () => {
                             placeholder="Mensaje..."
                             value={localConfig.motd || ''}
                             onChange={(e) => setLocalConfig({ ...localConfig, motd: e.target.value })}
-                            style={{ flex: 1, padding: '10px', borderRadius: '6px', border: '1px solid #334155', background: '#1e293b', color: 'white' }}
+                            style={{ flex: 1, padding: '10px', borderRadius: '6px', border: '1px solid #1e2c48', background: '#0e1524', color: 'white' }}
                         />
                         <div style={{ display: 'flex', gap: '8px' }}>
                             <button
@@ -351,9 +354,9 @@ const AdminDashboard = () => {
                                                 width: '100%',
                                                 padding: '8px',
                                                 borderRadius: '6px',
-                                                background: '#1e293b',
+                                                background: '#0e1524',
                                                 color: '#fff',
-                                                border: '1px solid #334155'
+                                                border: '1px solid #1e2c48'
                                             }}
                                         >
                                             <option value="0">0 - No Activas (Cerrado)</option>
@@ -441,10 +444,10 @@ const AdminDashboard = () => {
                     color: var(--text-muted);
                     font-size: 0.8rem;
                     text-align: center;
-                    background: rgba(251, 191, 36, 0.1);
+                    background: rgba(255,212,0, 0.1);
                     padding: 8px;
                     border-radius: 6px;
-                    border: 1px solid rgba(251, 191, 36, 0.2);
+                    border: 1px solid rgba(255,212,0, 0.2);
                 }
 
                 /* Compact MOTD Section */

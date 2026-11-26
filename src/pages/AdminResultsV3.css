@@ -13,7 +13,7 @@
     text-align: center;
     text-transform: uppercase;
     letter-spacing: 2px;
-    text-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+    text-shadow: 0 0 20px rgba(11,92,220, 0.4);
 }
 
 .races-grid-v3 {
@@ -23,7 +23,7 @@
 }
 
 .race-card-v3 {
-    background: rgba(15, 23, 42, 0.6);
+    background: rgba(5,7,13, 0.6);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.05);
     border-radius: 16px;
@@ -49,8 +49,8 @@
 .race-card-v3:hover {
     transform: translateY(-5px) scale(1.02);
     border-color: var(--accent);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(59, 130, 246, 0.2);
-    background: rgba(15, 23, 42, 0.8);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(11,92,220, 0.2);
+    background: rgba(5,7,13, 0.8);
 }
 
 .race-card-v3:hover::before {
@@ -80,7 +80,7 @@
     font-weight: 900;
     border: none;
     text-transform: uppercase;
-    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+    box-shadow: 0 4px 15px rgba(11,92,220, 0.4);
     flex-shrink: 0;
 }
 
@@ -127,7 +127,7 @@
 }
 
 .status-pending-v3 {
-    color: #f59e0b;
+    color: #e0b800;
 }
 
 .go-btn-v3 {
@@ -163,7 +163,7 @@
 /* --- V3 PRO DASHBOARD HEADER --- */
 
 .v3-pro-header {
-    background: rgba(15, 23, 42, 0.4);
+    background: rgba(5,7,13, 0.4);
     backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.05);
     border-radius: 20px;
@@ -186,7 +186,7 @@
     font-size: 1.4rem;
     color: #fff;
     letter-spacing: 1.5px;
-    text-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+    text-shadow: 0 0 15px rgba(11,92,220, 0.5);
     display: flex;
     align-items: center;
     gap: 12px;
@@ -207,9 +207,9 @@
 }
 
 .v3-refresh-btn {
-    background: rgba(59, 130, 246, 0.1);
+    background: rgba(11,92,220, 0.1);
     color: var(--accent);
-    border: 1px solid rgba(59, 130, 246, 0.3);
+    border: 1px solid rgba(11,92,220, 0.3);
     padding: 10px 20px;
     border-radius: 12px;
     font-weight: bold;
@@ -223,7 +223,7 @@
 .v3-refresh-btn:hover {
     background: var(--accent);
     color: #fff;
-    box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+    box-shadow: 0 0 20px rgba(11,92,220, 0.4);
 }
 
 .v3-refresh-btn i {

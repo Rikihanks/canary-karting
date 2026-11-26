@@ -189,7 +189,7 @@ const TeamProfile = () => {
                     /* Hero Section */
                     /* Hero Section */
                     .team-hero {
-                        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+                        background: linear-gradient(135deg, #05070d 0%, #0e1524 100%);
                         border-radius: 24px;
                         padding: 40px;
                         display: flex;
@@ -226,8 +226,8 @@ const TeamProfile = () => {
                         content: '';
                         position: absolute;
                         bottom: 0; left: 0; width: 100%; height: 6px;
-                        background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899);
-                        box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+                        background: linear-gradient(90deg, #0b5cdc 0%, #4f8dff 45%, #ffd400 100%);
+                        box-shadow: 0 0 20px rgba(255, 212, 0, 0.35);
                     }
 
                     .hero-left {
@@ -256,12 +256,12 @@ const TeamProfile = () => {
                         width: 160px;
                         height: 160px;
                         border-radius: 24px;
-                        background: #1e293b;
+                        background: #0e1524;
                         display: flex;
                         align-items: center;
                         justify-content: center;
                         font-size: 4rem;
-                        color: #475569;
+                        color: #33415c;
                         box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
                     }
 
@@ -290,15 +290,15 @@ const TeamProfile = () => {
 
                     .division-badge {
                         display: inline-block;
-                        background: rgba(59, 130, 246, 0.1);
-                        color: #60a5fa;
+                        background: rgba(11,92,220, 0.1);
+                        color: #4f8dff;
                         padding: 8px 16px;
                         border-radius: 4px;
                         font-family: 'Montserrat', sans-serif;
                         font-weight: 800;
                         font-size: 0.9rem;
                         margin-top: 15px;
-                        border-left: 4px solid #60a5fa;
+                        border-left: 4px solid #4f8dff;
                         letter-spacing: 2px;
                         text-transform: uppercase;
                         backdrop-filter: blur(5px);
@@ -321,9 +321,9 @@ const TeamProfile = () => {
                     .h-val {
                         font-family: 'Russo One', sans-serif;
                         font-size: 2.5rem;
-                        color: #fbbf24;
+                        color: #ffd400;
                         line-height: 1;
-                        text-shadow: 0 0 20px rgba(251, 191, 36, 0.4); /* Gold Glow */
+                        text-shadow: 0 0 20px rgba(255,212,0, 0.4); /* Gold Glow */
                     }
 
                     .h-lbl {
@@ -380,7 +380,7 @@ const TeamProfile = () => {
 
                     .stat-card {
                         flex: 1;
-                        background: #1e293b;
+                        background: #0e1524;
                         border-radius: 16px;
                         padding: 20px;
                         display: flex;
@@ -394,9 +394,9 @@ const TeamProfile = () => {
                         box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
                     }
 
-                    .stat-card.gold { background: linear-gradient(145deg, #1e293b, rgba(251, 191, 36, 0.1)); border-bottom: 3px solid #fbbf24; }
-                    .stat-card.silver { background: linear-gradient(145deg, #1e293b, rgba(148, 163, 184, 0.1)); border-bottom: 3px solid #94a3b8; }
-                    .stat-card.purple { background: linear-gradient(145deg, #1e293b, rgba(168, 85, 247, 0.1)); border-bottom: 3px solid #a855f7; }
+                    .stat-card.gold { background: linear-gradient(145deg, #0e1524, rgba(255,212,0, 0.1)); border-bottom: 3px solid #ffd400; }
+                    .stat-card.silver { background: linear-gradient(145deg, #0e1524, rgba(148, 163, 184, 0.1)); border-bottom: 3px solid #94a3b8; }
+                    .stat-card.purple { background: linear-gradient(145deg, #0e1524, rgba(168, 85, 247, 0.1)); border-bottom: 3px solid #a855f7; }
 
                     .stat-icon-wrapper {
                         width: 45px;
@@ -410,7 +410,7 @@ const TeamProfile = () => {
                         margin-right: 15px;
                     }
 
-                    .gold .stat-icon-wrapper { color: #fbbf24; }
+                    .gold .stat-icon-wrapper { color: #ffd400; }
                     .silver .stat-icon-wrapper { color: #94a3b8; }
                     .purple .stat-icon-wrapper { color: #a855f7; }
 
@@ -454,7 +454,7 @@ const TeamProfile = () => {
                     }
 
                     .pilot-card {
-                        background: #1e293b;
+                        background: #0e1524;
                         border-radius: 16px;
                         padding: 15px;
                         text-align: center;
@@ -464,9 +464,9 @@ const TeamProfile = () => {
 
                     .pilot-card:hover {
                         transform: translateY(-5px);
-                        background: #253045;
+                        background: #16233d;
                         border-color: var(--accent);
-                        box-shadow: 0 10px 25px rgba(59, 130, 246, 0.2);
+                        box-shadow: 0 10px 25px rgba(11,92,220, 0.2);
                     }
 
                     .pilot-img-wrapper {
@@ -489,7 +489,7 @@ const TeamProfile = () => {
                         width: 100%;
                         height: 100%;
                         border-radius: 12px;
-                        background: #334155;
+                        background: #1e2c48;
                         display: flex;
                         align-items: center;
                         justify-content: center;

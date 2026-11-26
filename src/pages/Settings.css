@@ -136,7 +136,7 @@ input:checked+.slider:before {
 }
 
 .btn-primary-settings {
-    background: var(--accent);
+    background: var(--ck-gradient);
     color: white;
     border: none;
     padding: 12px;

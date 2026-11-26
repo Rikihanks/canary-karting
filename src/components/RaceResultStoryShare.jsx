@@ -21,7 +21,7 @@ const RaceResultStoryShare = ({ results, circuitId, circuitName, date, division,
 
             const canvas = await html2canvas(templateRef.current, {
                 useCORS: true,
-                backgroundColor: '#090d17',
+                backgroundColor: '#04060b',
                 scale: 3,
                 logging: false,
                 onclone: (doc) => {

@@ -101,7 +101,7 @@ const Teams = () => {
                         <option value="3">3ª Division</option>
                     </select>
                     <div className="season-badge-container">
-                        <span className="season-badge">Temporada {season}</span>
+                        <span className="season-badge">Temporada <strong>{season}</strong></span>
                     </div>
                 </div>
 

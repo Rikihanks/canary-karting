@@ -1,138 +1,220 @@
 .maintenance-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    background-color: var(--bg-color);
-    color: var(--text-main);
-    padding: 20px;
-    text-align: center;
-    overflow: hidden;
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    z-index: 9999;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 18px;
+    overflow: hidden;
+    background: #050a16;
+    color: var(--text-main);
+    text-align: center;
 }
 
-.maintenance-content {
-    max-width: 500px;
-    padding: 40px;
-    background: var(--card-bg);
-    border-radius: 24px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-    animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.maintenance-icon {
-    font-size: 4rem;
-    color: var(--gold);
-    margin-bottom: 1.5rem;
-    filter: drop-shadow(0 0 15px rgba(251, 191, 36, 0.4));
-    animation: pulseMaintenance 2s infinite ease-in-out;
-}
-
-.maintenance-title {
-    margin-bottom: 1rem;
-    font-size: 2rem !important;
-}
-
-.maintenance-text {
-    color: var(--text-muted);
-    line-height: 1.6;
-    margin-bottom: 2rem;
-    font-size: 1.1rem;
-}
-
-.maintenance-visual {
-    margin: 3rem 0;
-    position: relative;
-    height: 40px;
-}
-
-.track {
-    width: 100%;
-    height: 4px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 2px;
-    position: relative;
-}
-
-.kart {
+/* Fondo animado: rejilla + resplandores + barrido */
+.mt-bg {
     position: absolute;
-    top: -20px;
-    left: -50px;
-    font-size: 3.5rem;
-    color: var(--accent);
-    animation: kartDrive 3s infinite linear;
-    filter: drop-shadow(0 0 5px var(--danger));
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
 }
 
-.maintenance-footer {
-    margin-top: 2rem;
-    font-weight: 600;
-    color: var(--accent);
+.mt-grid {
+    position: absolute;
+    inset: -8%;
+    background-image:
+        linear-gradient(rgba(120, 150, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(120, 150, 255, 0.05) 1px, transparent 1px);
+    background-size: 54px 54px;
+    animation: mtGrid 8s linear infinite;
 }
 
-@keyframes slideUp {
-    from {
-        opacity: 0;
-        transform: translateY(40px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.mt-glow {
+    position: absolute;
+    display: block;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.55;
 }
 
-@keyframes pulseMaintenance {
-
-    0%,
-    100% {
-        transform: scale(1);
-    }
-
-    50% {
-        transform: scale(1.1);
-    }
+.mt-glow-blue {
+    width: 620px;
+    height: 620px;
+    top: -18%;
+    left: -12%;
+    background: radial-gradient(circle, rgba(47, 107, 255, 0.5), transparent 70%);
+    animation: mtGlowBlue 16s ease-in-out infinite alternate;
 }
 
-@keyframes kartDrive {
-    0% {
-        left: -50px;
-        transform: scaleX(-1);
-    }
+.mt-glow-gold {
+    width: 520px;
+    height: 520px;
+    right: -10%;
+    bottom: -18%;
+    background: radial-gradient(circle, rgba(255, 212, 0, 0.22), transparent 70%);
+    animation: mtGlowGold 20s ease-in-out infinite alternate;
+}
 
-    45% {
-        left: 105%;
-        transform: scaleX(-1);
-    }
+.mt-sweep {
+    position: absolute;
+    inset: -25%;
+    background: linear-gradient(105deg, transparent 42%, rgba(140, 190, 255, 0.10) 50%, transparent 58%);
+    transform: translateX(-55%);
+    animation: mtSweep 7s ease-in-out infinite;
+}
 
-    50% {
-        left: 105%;
-        transform: scaleX(1);
-    }
+/* Contenido (sin z-index/transform para no aislar el blend del logo) */
+.mt-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(760px, 94vw);
+}
 
-    95% {
-        left: -50px;
-        transform: scaleX(1);
-    }
+.mt-logo {
+    width: clamp(230px, 50vw, 440px);
+    height: auto;
+    mix-blend-mode: screen;
+    animation: mtLogoIn 0.9s ease both, mtFloat 7s ease-in-out 1s infinite;
+}
 
-    100% {
-        left: -50px;
-        transform: scaleX(-1);
-    }
+.mt-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 7px 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(242, 196, 0, 0.35);
+    background: rgba(242, 196, 0, 0.08);
+    color: #ffd400;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.mt-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffd400;
+    box-shadow: 0 0 10px rgba(255, 212, 0, 0.9);
+    animation: mtPulse 1.6s ease-in-out infinite;
+}
+
+.mt-title {
+    margin: 18px 0 0;
+    padding: 0;
+    font-family: 'Russo One', sans-serif;
+    font-size: clamp(1.85rem, 5vw, 3.25rem);
+    font-style: italic;
+    line-height: 1.05;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, #ffffff 18%, #4f8dff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    transform: skewX(-6deg);
+    filter: drop-shadow(0 0 14px rgba(11, 92, 220, 0.45));
+}
+
+.mt-text {
+    margin: 18px 0 0;
+    max-width: 600px;
+    color: #94a3b8;
+    font-size: clamp(0.95rem, 1.5vw, 1.08rem);
+    line-height: 1.7;
+}
+
+.mt-checker {
+    width: min(320px, 72vw);
+    height: 12px;
+    margin-top: 26px;
+    border-radius: 2px;
+    background-image:
+        conic-gradient(from 90deg,
+            #e2e8f0, #e2e8f0 25%,
+            #050a16 0, #050a16 50%,
+            #e2e8f0 0, #e2e8f0 75%,
+            #050a16 0);
+    background-size: 18px 18px;
+    opacity: 0.85;
+    animation: mtChecker 6s linear infinite;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+.mt-foot {
+    margin: 22px 0 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #5f7292;
+}
+
+@keyframes mtGrid {
+    from { background-position: 0 0; }
+    to { background-position: 54px 54px; }
+}
+
+@keyframes mtGlowBlue {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(9%, 7%, 0) scale(1.12); }
+}
+
+@keyframes mtGlowGold {
+    from { transform: translate3d(0, 0, 0) scale(1.06); }
+    to { transform: translate3d(-8%, -6%, 0) scale(1); }
+}
+
+@keyframes mtSweep {
+    0%, 15% { transform: translateX(-55%); opacity: 0; }
+    45% { opacity: 1; }
+    85%, 100% { transform: translateX(55%); opacity: 0; }
+}
+
+@keyframes mtLogoIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mtFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+
+@keyframes mtPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.55; }
+}
+
+@keyframes mtChecker {
+    from { background-position: 0 0; }
+    to { background-position: 36px 0; }
 }
 
 @media (max-width: 480px) {
-    .maintenance-content {
-        padding: 30px 20px;
+    .maintenance-container {
+        padding: 22px 16px;
     }
 
-    .maintenance-title {
-        font-size: 1.5rem !important;
+    .mt-logo {
+        width: 74vw;
+    }
+
+    .mt-status {
+        font-size: 0.64rem;
+        letter-spacing: 1.4px;
+    }
+
+    .mt-checker {
+        margin-top: 20px;
+        height: 10px;
     }
 }

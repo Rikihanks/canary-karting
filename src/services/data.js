@@ -1,14 +1,6 @@
-import { getLeaderboardDataV2, getTeamsDataV2, getResultsDataV2 } from './dataAggregation';
-// Removed static import to avoid circular dependency with backendService.js
-const GOOGLE_CSV_LINK = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTlPsGq-SypD4WPitvnR7JcluA8_6-5ePtuzyf5zFGJ31eppN55iUIHsKo0oduOZ9AVyVTf6VkPvTyu/pub?output=csv";
-const RESULTS_CSV_LINK = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQP2AF0yixedvzkQcGkkLxnAP4fKl26f46dCFHdL6f11_QbeZP6NHLDshKqBkKtZdYLkyH8Rqrtedp5/pub?output=csv";
+import { getLeaderboardData as getLeaderboardDataAgg, getTeamsData as getTeamsDataAgg, getResultsData as getResultsDataAgg } from './dataAggregation';
 const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-// Flag to use mock data for development
 const USE_MOCK_DATA = false;
-
-const CALENDAR_CSV_LINK = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTq8sBXfzKkBmGEUxaqB57exxTbF_0yYsHVaRsQ2F7HzCXoMVK8zW8630R4vtSvRn590pj-N65vFQek/pub?output=csv";
-const CLASI_CSV_LINK = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTq8sBXfzKkBmGEUxaqB57exxTbF_0yYsHVaRsQ2F7HzCXoMVK8zW8630R4vtSvRn590pj-N65vFQek/pub?gid=25895170&single=true&output=csv";
-const RESULT_CSV_LINK = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTq8sBXfzKkBmGEUxaqB57exxTbF_0yYsHVaRsQ2F7HzCXoMVK8zW8630R4vtSvRn590pj-N65vFQek/pub?gid=1225782575&single=true&output=csv";
 
 const CONFIG_CSV_LINK = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRzmcWDtElCuePL4NN3FT5fyBVdLNovmMa0QcibtaeeFAqpVkdioNT14QaG81zbgjrnEtHRsLxKSi17/pub?output=csv";
 const UPDATE_CONFIG_EXEC = "https://script.google.com/macros/s/AKfycbwPsWOaN1WkF7eq5SXDWASonFNJUBW69HmdDSs8EpOZlCAQ8d_ShIQtvGaUaV0-YhZUtA/exec";
@@ -16,19 +8,11 @@ const DRIVER_OF_THE_DAY_EXEC = "https://script.google.com/macros/s/AKfycbxa4ahCz
 const DOTD_RESULTS_CSV_LINK = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTLNZjbf5AjIxBl659WE4OZsK1RpOpu7HSwa55-b3Dbxxp2Rrggu5lDdjXLyhvZYXpB7uYE6LaEP_G2/pub?output=csv";
 
 export const DEFAULT_PILOT_PHOTO = "https://www.shutterstock.com/image-photo/formula-1-pilot-profile-silhouette-600nw-2666928449.jpg";
-const NEWS_CSV_LINK = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRguh21pKudFW_SOQW1wyjW-D95dzJ_Rn8LK-tHeaes0zKbRPVQbzRcKy_4xJ1l-tXRyTff4nfkbOLm/pub?output=csv";
-export const RESULTS_V2_EXEC = "https://script.google.com/macros/s/AKfycbxA5js_Adt78HAQHW6851VtqZCtMzZoFEVuqi4A31752DUCM_tc0EtYRrPTGJTBLgap/exec";
-
 
 
 // Direct URLs - Google Sheets published CSVs are already CORS-enabled
 const DOTD_RESULTS_URL = DOTD_RESULTS_CSV_LINK;
 const CONFIG_URL = CONFIG_CSV_LINK;
-const SHEET_URL = GOOGLE_CSV_LINK;
-const RESULTS_URL = RESULTS_CSV_LINK;
-const CALENDAR_URL = CALENDAR_CSV_LINK;
-const CLASI_URL = CLASI_CSV_LINK;
-const RESULT_URL = RESULT_CSV_LINK;
 
 const cache = new Map();
 const CACHE_DURATION = 10 * 60 * 1000; // 10 minutes
@@ -104,113 +88,12 @@ export async function fetchWithRetry(url, maxRetries = 3, skipCache = false, per
     throw new Error("Fallo al obtener los datos después de todos los reintentos.");
 }
 
-export function parseCSV(csvText) {
-    const lines = csvText.split('\n');
-    const drivers = [];
-
-    for (let i = 1; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line) continue;
-
-        const parts = line.split(',');
-
-        if (parts.length >= 11) {
-            drivers.push({
-                name: parts[0].trim(),
-                team: parts[1].trim(),
-                points: parseInt(parts[2].trim()) || 0,
-                photo: parts[3] ? parts[3].trim() : "https://www.shutterstock.com/image-photo/formula-1-pilot-profile-silhouette-600nw-2666928449.jpg",
-                podiums: parseInt(parts[4].trim()) || 0,
-                poles: parseInt(parts[5].trim()) || 0,
-                wins: parseInt(parts[6].trim()) || 0,
-                division: parseInt(parts[7].trim()) || 0,
-                season: parts[8] ? parts[8].trim() : "2025",
-                championship: parts[9] ? parts[9].trim() : "0",
-                dotdTimes: parseInt(parts[10].trim()) || 0,
-                investigating: parseInt(parts[11].trim()) || 0,
-            });
-        }
-    }
-    return drivers;
-}
-
-export function parseResultsCSV(csvText) {
-    const lines = csvText.split('\n');
-    const results = [];
-
-    for (let i = 1; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line) continue;
-        const parts = line.split(',');
-
-        if (parts.length >= 10) {
-            results.push({
-                id: parts[0].trim(),
-                name: parts[1].trim(),
-                race: parts[2].trim(),
-                date: parts[3].trim(),
-                position: parseInt(parts[4].trim()) || 0,
-                pole_pos: parseInt(parts[5].trim()) || 0,
-                fastest_lap: parts[6] ? parts[6].trim() : "N/A",
-                condition: parts[7].trim(),
-                points_gained: parseInt(parts[8].trim()) || 0,
-                season: parts[9] ? parts[9].trim() : "2026",
-            });
-        }
-    }
-    return results;
-}
-
-export function parseCalendarCSV(csvText) {
-    const lines = csvText.split('\n').filter(line => line.trim() !== '');
-    const events = [];
-
-    for (let i = 1; i < lines.length; i++) {
-        const parts = lines[i].split(',');
-
-        if (parts.length >= 7) {
-            events.push({
-                id_circuito: parts[0] ? parts[0].trim() : '',
-                nombre: parts[1] ? parts[1].trim() : 'Carrera sin nombre',
-                fecha: parts[2] ? parts[2].trim() : '',
-                activa: parts[3] ? (parseFloat(parts[3].trim()) == 1 ? '1' : '0') : '0',
-                terminada: parts[4] ? (parseFloat(parts[4].trim()) == 1 ? '1' : '0') : '0',
-                division: parts[5] ? parts[5].trim() : '1',
-                temporada: parts[6] ? parts[6].trim() : '2026',
-            });
-        }
-    }
-    return events;
-}
-
-export function parseRaceDetailCSV(csvText) {
-    const lines = csvText.split('\n').filter(line => line.trim() !== '');
-    const results = [];
-
-    for (let i = 1; i < lines.length; i++) {
-        const parts = lines[i].split(',');
-
-        if (parts.length >= 6) {
-            results.push({
-                piloto: parts[0] ? parts[0].trim() : 'Desconocido',
-                posicion: parseInt(parts[1].trim()) || 99,
-                id_circuito: parts[2] ? parts[2].trim() : '',
-                fecha: parts[3] ? parts[3].trim() : '',
-                division: parts[4] ? parts[4].trim() : '1',
-                temporada: parts[5] ? parts[5].trim() : '2026',
-                vuelta_rapida: parts[6] ? parts[6].trim() : '',
-            });
-        }
-    }
-    return results;
-}
-
 export async function getLeaderboardData(skipCache = false) {
-    return await getLeaderboardDataV2(skipCache);
+    return await getLeaderboardDataAgg(skipCache);
 }
 
 export async function getDriverResults() {
-    const results = await getResultsDataV2();
+    const results = await getResultsDataAgg();
     return results.map(r => ({
         name: r.pilot,
         race: r.id_circuito,
@@ -273,53 +156,13 @@ export async function getDOTDResults(skipCache = false) {
     return results;
 }
 
-const TEAMS_CSV_LINK = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTlPsGq-SypD4WPitvnR7JcluA8_6-5ePtuzyf5zFGJ31eppN55iUIHsKo0oduOZ9AVyVTf6VkPvTyu/pub?gid=1382697089&single=true&output=csv";
-const TEAMS_URL = TEAMS_CSV_LINK; // Direct URL - Google Sheets published CSVs are already CORS-enabled
-
-export function parseTeamsCSV(csvText) {
-    const lines = csvText.split('\n');
-    const teamsMap = new Map();
-
-    for (let i = 1; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line) continue;
-
-        const parts = line.split(',');
-
-        if (parts.length >= 8) {
-            const name = parts[0].trim();
-            const pilotName = parts[1].trim();
-
-            if (!teamsMap.has(name)) {
-                teamsMap.set(name, {
-                    name: name,
-                    points: parseInt(parts[2].trim()) || 0,
-                    logo: parts[3] ? parts[3].trim() : "",
-                    podiums: parseInt(parts[4].trim()) || 0,
-                    poles: parseInt(parts[5].trim()) || 0,
-                    wins: parseInt(parts[6].trim()) || 0,
-                    division: parseInt(parts[7].trim()) || 0,
-                    pilots: [pilotName],
-                    season: parts[8] ? parts[8].trim() : "2025",
-                });
-            } else {
-                const team = teamsMap.get(name);
-                if (pilotName && !team.pilots.includes(pilotName)) {
-                    team.pilots.push(pilotName);
-                }
-            }
-        }
-    }
-    return Array.from(teamsMap.values());
-}
-
 export async function getTeamsData(skipCache = false) {
-    return await getTeamsDataV2(skipCache);
+    return await getTeamsDataAgg(skipCache);
 }
 
 export async function getRaceDetails(id, date, division) {
     const [allResults, calendarData] = await Promise.all([
-        getResultsDataV2(),
+        getResultsDataAgg(),
         getCalendarData()
     ]);
     const raceInfo = calendarData.find(r => r.id_circuito === id && r.fecha === date && (!division || r.division == division));
@@ -619,61 +462,6 @@ export async function sendEmailVerification(name, email, code) {
     } catch (error) {
         console.error(`Error sending login request:`, error);
         throw error;
-    }
-}
-
-const parseCSVLine = (line) => {
-    const result = [];
-    let cur = '';
-    let inQuotes = false;
-    for (let i = 0; i < line.length; i++) {
-        const char = line[i];
-        if (char === '"') {
-            inQuotes = !inQuotes;
-        } else if (char === ',' && !inQuotes) {
-            result.push(cur.trim());
-            cur = '';
-        } else {
-            cur += char;
-        }
-    }
-    result.push(cur.trim());
-    return result;
-};
-
-export function parseNewsCSV(csvText) {
-    const lines = csvText.split('\n').filter(line => line.trim() !== '');
-    const news = [];
-
-    for (let i = 1; i < lines.length; i++) {
-        const parts = parseCSVLine(lines[i]);
-
-        if (parts.length >= 7) {
-            const title = parts[1] || '';
-            if (!title) continue;
-
-            news.push({
-                id: parts[0] || '',
-                title: title,
-                date: parts[2] || '',
-                category: parts[3] || '',
-                image: parts[4] || '',
-                summary: parts[5] || '',
-                content: parts[6] || '',
-            });
-        }
-    }
-    return news;
-}
-
-export async function getNewsData(skipCache = false) {
-    try {
-        const response = await fetchWithRetry(NEWS_CSV_LINK, 3, skipCache, true);
-        const data = await response.text();
-        return parseNewsCSV(data);
-    } catch (error) {
-        console.error("Error fetching news:", error);
-        return [];
     }
 }
 

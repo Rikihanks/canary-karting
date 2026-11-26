@@ -78,9 +78,9 @@ const AdminAssistance = () => {
     });
 
     const getDivisionColor = (div) => {
-        if (div === 'Primera') return { bg: 'rgba(59,130,246,0.12)', color: '#60a5fa' };
+        if (div === 'Primera') return { bg: 'rgba(11,92,220,0.12)', color: '#4f8dff' };
         if (div === 'Segunda') return { bg: 'rgba(16,185,129,0.12)', color: '#34d399' };
-        return { bg: 'rgba(245,158,11,0.12)', color: '#fbbf24' };
+        return { bg: 'rgba(224,184,0,0.12)', color: '#ffd400' };
     };
 
     if (loading) {
@@ -98,21 +98,21 @@ const AdminAssistance = () => {
 
             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '20px' }}>
                 <select value={filterDate} onChange={(e) => setFilterDate(e.target.value)} style={{
-                    background: '#1e293b', color: 'white', border: '1px solid #334155',
+                    background: '#0e1524', color: 'white', border: '1px solid #1e2c48',
                     borderRadius: '8px', padding: '10px 14px', fontSize: '0.9rem', flex: 1, minWidth: '160px'
                 }}>
                     <option value="">Todas las fechas</option>
                     {dates.map(d => (<option key={d} value={d}>{d}</option>))}
                 </select>
                 <select value={filterDivision} onChange={(e) => setFilterDivision(e.target.value)} style={{
-                    background: '#1e293b', color: 'white', border: '1px solid #334155',
+                    background: '#0e1524', color: 'white', border: '1px solid #1e2c48',
                     borderRadius: '8px', padding: '10px 14px', fontSize: '0.9rem', flex: 1, minWidth: '140px'
                 }}>
                     <option value="">Todas las divisiones</option>
                     {divisions.map(d => (<option key={d} value={d}>{d}</option>))}
                 </select>
                 <button onClick={() => { setFilterDate(''); setFilterDivision(''); }} style={{
-                    background: '#334155', color: 'white', border: 'none',
+                    background: '#1e2c48', color: 'white', border: 'none',
                     borderRadius: '8px', padding: '10px 16px', cursor: 'pointer', fontWeight: 600
                 }}>
                     <i className="fa-solid fa-rotate-left"></i> Limpiar
@@ -126,12 +126,12 @@ const AdminAssistance = () => {
                 const confirmedCount = g.roster.filter(p => p.confirmed).length;
                 return (
                     <div key={gi} style={{
-                        background: 'rgba(30,41,59,0.4)', borderRadius: '16px',
+                        background: 'rgba(14,21,36,0.4)', borderRadius: '16px',
                         border: '1px solid rgba(255,255,255,0.05)', overflow: 'hidden', marginBottom: '16px'
                     }}>
                         <div style={{
                             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                            padding: '14px 20px', background: 'rgba(15,23,42,0.5)',
+                            padding: '14px 20px', background: 'rgba(5,7,13,0.5)',
                             borderBottom: '1px solid rgba(255,255,255,0.05)'
                         }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>

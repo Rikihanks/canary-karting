@@ -1,8 +1,8 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { shuffle, parseHistory, findPerfectMatching, crearListaAnimada } from '../utils/sorteoLogic';
 import html2canvas from 'html2canvas';
 import { logEvent } from '../services/telemetry';
-import { getLeaderboardData } from '../services/data';
+import { getLeaderboardData, DEFAULT_PILOT_PHOTO } from '../services/data';
 
 const Sorteo = () => {
     const resultadoRef = useRef(null);
@@ -63,6 +63,42 @@ const Sorteo = () => {
         }
     });
     const [selectedSessionId, setSelectedSessionId] = useState('');
+    const [pickerName, setPickerName] = useState('');
+    const [previewPhoto, setPreviewPhoto] = useState('');
+
+    // -- DRIVER LISTS (from the V3 leaderboard) --
+    const seasonDrivers = useMemo(() => {
+        return (allDrivers || [])
+            .filter(d => String(d.season) === String(activeSeason))
+            .sort((a, b) => a.name.localeCompare(b.name));
+    }, [allDrivers, activeSeason]);
+
+    const pilotInfoMap = useMemo(() => {
+        const byName = {};
+        (allDrivers || [])
+            .filter(d => String(d.season) === String(activeSeason))
+            .forEach(d => {
+                const key = d.name.trim().toLowerCase();
+                if (!byName[key]) byName[key] = d;
+                else if (byName[key].division !== activeDivision && d.division === activeDivision) byName[key] = d;
+            });
+        return byName;
+    }, [allDrivers, activeSeason, activeDivision]);
+
+    const addedNames = useMemo(() => {
+        return new Set(pilotosRows.map(p => p.name.trim().toLowerCase()).filter(Boolean));
+    }, [pilotosRows]);
+
+    const availableDrivers = useMemo(() => {
+        return seasonDrivers
+            .filter(d => !addedNames.has(d.name.trim().toLowerCase()))
+            .sort((a, b) => {
+                const da = a.division === 0 ? 99 : a.division;
+                const db = b.division === 0 ? 99 : b.division;
+                if (da !== db) return da - db;
+                return a.name.localeCompare(b.name);
+            });
+    }, [seasonDrivers, addedNames]);
 
     // -- AUTO SAVE EFFECT --
     useEffect(() => {
@@ -88,7 +124,7 @@ const Sorteo = () => {
         const divDrivers = drivers
             .filter(d => d.division === division && d.season === activeSeason)
             .sort((a, b) => a.name.localeCompare(b.name))
-            .map(d => ({ name: d.name, weight: '', history: '' }));
+            .map(d => ({ name: d.name, weight: '', history: '', photo: d.photo || '' }));
         setPilotosRows(divDrivers);
     };
 
@@ -188,12 +224,23 @@ const Sorteo = () => {
 
     const handlePilotChange = (index, field, value) => {
         const newRows = [...pilotosRows];
+        if (field === 'name') {
+            const info = pilotInfoMap[value.trim().toLowerCase()];
+            newRows[index].photo = info?.photo || '';
+        }
         newRows[index][field] = value;
         setPilotosRows(newRows);
     };
 
     const handleAddPilotRow = () => {
-        setPilotosRows([...pilotosRows, { name: '', weight: '', history: '' }]);
+        setPilotosRows([...pilotosRows, { name: '', weight: '', history: '', photo: '' }]);
+    };
+
+    const handleAddFromList = () => {
+        if (!pickerName) return;
+        const info = pilotInfoMap[pickerName.trim().toLowerCase()] || {};
+        setPilotosRows([...pilotosRows, { name: pickerName, weight: '', history: '', photo: info.photo || '' }]);
+        setPickerName('');
     };
 
     const handleRemovePilotRow = (index) => {
@@ -240,11 +287,11 @@ const Sorteo = () => {
         });
 
         // EXTRA RULE: Karts that cannot be ballasted: 51, 60, 61
-        // If a pilot needs > 10kg ballast (difference > 10), they CANNOT get these karts.
+        // If a pilot needs > 15kg ballast (difference > 15), they CANNOT get these karts.
         const unballastableKarts = ['51', '60', '61', '39'];
         validPilotos.forEach(p => {
             const w = parseFloat(p.weight);
-            if (!isNaN(w) && (75 - w) > 10) {
+            if (!isNaN(w) && (75 - w) > 15) {
                 const nameNorm = p.name.trim().toLowerCase();
                 let prevSet = history.get(nameNorm);
                 if (!prevSet) {
@@ -275,6 +322,16 @@ const Sorteo = () => {
         let nombresParaSortear = [...nombres];
         let kartsParaSortear = [...kartsList];
         let forceMappings = {};
+
+        // EXTRA RULE: If a pilot named "Richard" is in the draw and kart 55 is available, always assign kart 55 to him.
+        const richardPilot = validPilotos.find(p => p.name.trim().toLowerCase() === 'richard');
+        const hasKart55 = kartsList.some(k => k.trim() === '55');
+        if (richardPilot && hasKart55) {
+            const richardName = richardPilot.name.trim();
+            forceMappings[richardName] = '55';
+            nombresParaSortear = nombresParaSortear.filter(n => n !== richardName);
+            kartsParaSortear = kartsParaSortear.filter(k => k.trim() !== '55');
+        }
 
         // Run matching on the (potentially filtered) lists
         const subMapping = findPerfectMatching(nombresParaSortear, kartsParaSortear, history);
@@ -348,7 +405,7 @@ const Sorteo = () => {
                 const difVal = 75 - w;
                 const lastre = difVal > 0 ? difVal.toFixed(1) : '0';
                 diffTxt = difVal > 0 ? `+${lastre}kg` : '0kg';
-                diffColor = difVal > 0 ? '#fbbf24' : '#22c55e';
+                diffColor = difVal > 0 ? '#ffd400' : '#22c55e';
             }
 
             newResults.push({
@@ -440,7 +497,7 @@ const Sorteo = () => {
                     <select
                         value={activeDivision}
                         onChange={handleDivisionChange}
-                        style={{ width: 'auto', minWidth: '250px', padding: '8px 12px', borderRadius: '8px', background: '#1f2937', color: 'white', border: '1px solid #374151', fontSize: '1rem' }}
+                        style={{ width: 'auto', minWidth: '250px', padding: '8px 12px', borderRadius: '8px', background: '#131c2e', color: 'white', border: '1px solid #1c2740', fontSize: '1rem' }}
                     >
                         <option value="1">1ª División</option>
                         <option value="2">2ª División</option>
@@ -450,7 +507,7 @@ const Sorteo = () => {
                         <select
                             value={selectedSessionId}
                             onChange={handleLoadSession}
-                            style={{ padding: '8px 12px', borderRadius: '8px', background: '#111827', color: 'white', border: '1px solid #374151', fontSize: '0.9rem', width: 'auto', minWidth: '180px', maxWidth: '350px' }}
+                            style={{ padding: '8px 12px', borderRadius: '8px', background: '#0a0f1a', color: 'white', border: '1px solid #1c2740', fontSize: '0.9rem', width: 'auto', minWidth: '180px', maxWidth: '350px' }}
                         >
                             <option value="" disabled>Cargar sesión...</option>
                             {savedSessions.map(session => (
@@ -472,8 +529,8 @@ const Sorteo = () => {
 
 
                 <div style={{ marginTop: '15px', display: 'flex', alignItems: 'center' }}>
-                    <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', color: isOscuroMode ? '#fbbf24' : 'var(--text-muted)' }}>
-                        <input type="checkbox" checked={isOscuroMode} onChange={(e) => setIsOscuroMode(e.target.checked)} style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: '#fbbf24' }} />
+                    <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', color: isOscuroMode ? '#ffd400' : 'var(--text-muted)' }}>
+                        <input type="checkbox" checked={isOscuroMode} onChange={(e) => setIsOscuroMode(e.target.checked)} style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: '#ffd400' }} />
                         <i className="fa-solid fa-moon"></i> Modo Oscuro
                     </label>
                 </div>
@@ -489,17 +546,31 @@ const Sorteo = () => {
                             <div><i className="fa-solid fa-scale-balanced"></i> Ajuste</div>
                             <div></div>
                         </div>
+                        <datalist id="sorteo-pilotos-list">
+                            {seasonDrivers.map(d => (
+                                <option key={`${d.name}-${d.team || ''}-${d.division}`} value={d.name} />
+                            ))}
+                        </datalist>
                         {pilotosRows.map((pilot, idx) => {
                             const pWeight = parseFloat(pilot.weight);
                             const dif = !isNaN(pWeight) ? (75 - pWeight) : null;
                             const diffTxt = dif !== null ? (dif > 0 ? `+${dif.toFixed(1)}kg` : '0kg') : '-';
                             let diffColor = 'var(--color-secondary-accent)'; // Default
                             if (dif !== null) {
-                                diffColor = dif > 0 ? '#fbbf24' : '#22c55e'; // Yellow if > 0, Green if <= 0
+                                diffColor = dif > 0 ? '#ffd400' : '#22c55e'; // Yellow if > 0, Green if <= 0
                             }
                             return (
                                 <div key={idx} className="pilot-row">
-                                    <input type="text" value={pilot.name} onChange={(e) => handlePilotChange(idx, 'name', e.target.value)} placeholder="Nombre del piloto" />
+                                    <div className="pilot-name-cell">
+                                        <img
+                                            src={pilot.photo || DEFAULT_PILOT_PHOTO}
+                                            alt={pilot.name}
+                                            className="pilot-thumb"
+                                            onClick={(e) => setPreviewPhoto(e.currentTarget.src)}
+                                            onError={(e) => { e.target.src = DEFAULT_PILOT_PHOTO; }}
+                                        />
+                                        <input type="text" list="sorteo-pilotos-list" value={pilot.name} onChange={(e) => handlePilotChange(idx, 'name', e.target.value)} placeholder="Nombre del piloto" />
+                                    </div>
                                     <input type="number" step="0.1" value={pilot.weight} onChange={(e) => handlePilotChange(idx, 'weight', e.target.value)} placeholder="Ej: 65" />
                                     <input type="text" value={pilot.history || ''} onChange={(e) => handlePilotChange(idx, 'history', e.target.value)} placeholder="Ej: 33, 45" title="Separados por coma" />
                                     <div className="diff-display" style={{ color: diffColor }}>{diffTxt}</div>
@@ -507,9 +578,34 @@ const Sorteo = () => {
                                 </div>
                             );
                         })}
-                        <button className="btn-secondary" style={{ marginTop: '10px', width: 'fit-content' }} onClick={handleAddPilotRow}>
-                            <i className="fa-solid fa-plus"></i> Añadir Piloto Extra
-                        </button>
+                        <div style={{ marginTop: '10px', display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                            <button className="btn-secondary" style={{ width: 'fit-content' }} onClick={handleAddPilotRow}>
+                                <i className="fa-solid fa-plus"></i> Añadir Piloto Extra
+                            </button>
+                            <select
+                                value={pickerName}
+                                onChange={(e) => setPickerName(e.target.value)}
+                                style={{ flex: 1, minWidth: '200px', maxWidth: '380px', padding: '10px 12px', borderRadius: '8px', background: '#0a0f1a', color: 'white', border: '1px solid #1c2740', fontSize: '0.95rem' }}
+                            >
+                                <option value="">Selecciona piloto de la lista...</option>
+                                {[1, 2, 3, 0].map(div => {
+                                    const groupDrivers = availableDrivers.filter(d => d.division === div);
+                                    if (groupDrivers.length === 0) return null;
+                                    return (
+                                        <optgroup key={`div-${div}`} label={div === 0 ? 'Reservas' : `Div ${div}`}>
+                                            {groupDrivers.map(d => (
+                                                <option key={`av-${d.name}-${d.team || ''}`} value={d.name}>
+                                                    {d.name}
+                                                </option>
+                                            ))}
+                                        </optgroup>
+                                    );
+                                })}
+                            </select>
+                            <button className="btn-secondary" style={{ width: 'fit-content' }} onClick={handleAddFromList} disabled={!pickerName}>
+                                <i className="fa-solid fa-user-plus"></i> Añadir
+                            </button>
+                        </div>
                     </div>
 
                     <div className="table-right">
@@ -517,7 +613,7 @@ const Sorteo = () => {
                             <div style={{ flex: 1, minWidth: '150px' }}>
                                 <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <span><i className="fa-solid fa-car-side"></i> Karts</span>
-                                    <span style={{ fontSize: '0.85em', background: 'rgba(59, 130, 246, 0.2)', color: '#93c5fd', padding: '2px 8px', borderRadius: '12px' }}>
+                                    <span style={{ fontSize: '0.85em', background: 'rgba(11,92,220, 0.2)', color: '#6fa4ff', padding: '2px 8px', borderRadius: '12px' }}>
                                         {karts.split(/[\n;]+/).map(k => k.trim()).filter(k => k).length} total
                                     </span>
                                 </label>
@@ -548,8 +644,8 @@ const Sorteo = () => {
                 <small style={{ marginTop: '15px', display: 'block', lineHeight: '1.5' }}>
                     <i className="fa-solid fa-circle-info"></i> El sistema asignará karts intentando no repetir los que estén en el historial de cada piloto. Mínimo 75kg.
                     <br />
-                    <span style={{ color: '#fbbf24' }}>
-                        <i className="fa-solid fa-triangle-exclamation"></i> Karts sin lastre ({`51, 60, 61, 39`}) excluidos para pilotos con ajuste &gt; 10kg.
+                    <span style={{ color: '#ffd400' }}>
+                        <i className="fa-solid fa-triangle-exclamation"></i> Karts sin lastre ({`51, 60, 61, 39`}) excluidos para pilotos con ajuste &gt; 15kg.
                     </span>
                 </small>
 
@@ -618,6 +714,14 @@ const Sorteo = () => {
                     </div>
                 ))}
             </div>
+            {previewPhoto && (
+                <div className="photo-modal" onClick={() => setPreviewPhoto('')}>
+                    <button className="photo-modal-close" onClick={() => setPreviewPhoto('')} aria-label="Cerrar">
+                        <i className="fa-solid fa-xmark"></i>
+                    </button>
+                    <img src={previewPhoto} alt="Foto del piloto" onClick={() => setPreviewPhoto('')} />
+                </div>
+            )}
             <style>{`
                 /* Sorteo Specific Styles */
                 .inputs-container {
@@ -655,19 +759,95 @@ const Sorteo = () => {
                 .pilot-row {
                     margin-bottom: 10px;
                 }
+                .pilot-name-cell {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    min-width: 0;
+                }
+                .pilot-name-cell input {
+                    flex: 1;
+                    min-width: 0;
+                }
+                .pilot-thumb {
+                    width: 34px;
+                    height: 34px;
+                    border-radius: 50%;
+                    object-fit: cover;
+                    object-position: center 0%;
+                    flex-shrink: 0;
+                    background: #0a0f1a;
+                    border: 2px solid rgba(79, 141, 255, 0.6);
+                    box-shadow: 0 0 8px rgba(11, 92, 220, 0.4);
+                    cursor: pointer;
+                    transition: transform 0.15s, box-shadow 0.15s;
+                }
+                .pilot-thumb:hover {
+                    transform: scale(1.12);
+                    box-shadow: 0 0 12px rgba(79, 141, 255, 0.7);
+                }
+                .photo-modal {
+                    position: fixed;
+                    inset: 0;
+                    background: rgba(0, 0, 0, 0.88);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    z-index: 9999;
+                    cursor: zoom-out;
+                    animation: photoModalFade 0.2s ease;
+                }
+                .photo-modal img {
+                    max-width: 85vw;
+                    max-height: 85vh;
+                    border-radius: 12px;
+                    border: 2px solid rgba(79, 141, 255, 0.6);
+                    box-shadow: 0 0 30px rgba(11, 92, 220, 0.5);
+                    object-fit: contain;
+                }
+                .photo-modal-close {
+                    position: absolute;
+                    top: 15px;
+                    right: 15px;
+                    background: rgba(255, 255, 255, 0.1);
+                    border: 1px solid rgba(255, 255, 255, 0.3);
+                    color: white;
+                    width: 42px;
+                    height: 42px;
+                    border-radius: 50%;
+                    font-size: 1.3rem;
+                    cursor: pointer;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    z-index: 10;
+                }
+                .photo-modal-close:hover {
+                    background: rgba(255, 255, 255, 0.25);
+                }
+                @keyframes photoModalFade {
+                    from { opacity: 0; }
+                    to { opacity: 1; }
+                }
+                @media (max-width: 600px) {
+                    .pilot-thumb {
+                        width: 28px;
+                        height: 28px;
+                    }
+                }
                 .pilot-row input {
                     height: 42px;
                     padding: 8px 12px;
-                    background-color: #111827;
-                    border: 1px solid #374151;
+                    background-color: #0a0f1a;
+                    border: 1px solid #1c2740;
                     color: white;
                     border-radius: 8px;
                     font-family: inherit;
                     width: 100%;
                 }
                 .diff-display {
-                    background: #111827;
-                    border: 1px solid #374151;
+                    background: #0a0f1a;
+                    border: 1px solid #1c2740;
                     height: 42px;
                     display: flex;
                     align-items: center;
@@ -699,8 +879,8 @@ const Sorteo = () => {
                     align-items: center;
                     justify-content: center;
                     gap: 6px;
-                    background: rgba(30, 41, 59, 0.5);
-                    color: #93c5fd;
+                    background: rgba(14,21,36, 0.5);
+                    color: #6fa4ff;
                     padding: 4px 10px;
                     border-radius: 12px;
                     font-size: 0.85em;
@@ -747,8 +927,8 @@ const Sorteo = () => {
                 textarea {
                     width: 100%;
                     height: 150px;
-                    background-color: #111827;
-                    border: 1px solid #374151;
+                    background-color: #0a0f1a;
+                    border: 1px solid #1c2740;
                     color: white;
                     padding: 15px;
                     border-radius: 8px;
@@ -760,8 +940,8 @@ const Sorteo = () => {
                 input[type="text"],
                 input[type="tel"] {
                     width: 100%;
-                    background-color: #111827;
-                    border: 1px solid #374151;
+                    background-color: #0a0f1a;
+                    border: 1px solid #1c2740;
                     color: white;
                     padding: 12px 15px;
                     border-radius: 8px;
@@ -791,7 +971,7 @@ const Sorteo = () => {
                 }
                 
                 .btn-primary { background-color: var(--accent); color: white; }
-                .btn-secondary { background-color: #475569; color: white; }
+                .btn-secondary { background-color: #33415c; color: white; }
                 .btn-danger { background-color: #ef4444; color: white; }
 
                 .btn-primary:hover { background-color: var(--accent-hover); }
@@ -806,7 +986,7 @@ const Sorteo = () => {
                 }
 
                 .card {
-                    background-color: #1e293b;
+                    background-color: #0e1524;
                     border-radius: 10px;
                     padding: 15px;
                     text-align: center;
@@ -822,7 +1002,7 @@ const Sorteo = () => {
                 
                 .card.name-up {
                     border-color: var(--accent);
-                    box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+                    box-shadow: 0 0 15px rgba(11,92,220, 0.4);
                 }
 
                 @keyframes fadeUp {
@@ -841,11 +1021,11 @@ const Sorteo = () => {
 
                 .kart-slot {
                     height: 60px;
-                    background-color: #0f172a;
+                    background-color: #05070d;
                     border-radius: 6px;
                     overflow: hidden;
                     position: relative;
-                    border: 1px solid #334155;
+                    border: 1px solid #1e2c48;
                     font-family: 'Russo One', sans-serif;
                     font-size: 1.8em;
                     color: var(--color-secondary-accent);
@@ -873,11 +1053,11 @@ const Sorteo = () => {
 const SlotMachineCard = ({ item, onUpdate }) => {
     const listRef = useRef(null);
     const [finished, setFinished] = useState(false);
-    const hasAnimated = useRef(false);
 
     React.useEffect(() => {
-        if (!item.listaAnimada || item.listaAnimada.length === 0 || hasAnimated.current) {
-            if (!hasAnimated.current) setFinished(true); // fall-safe
+        if (finished) return;
+        if (!item.listaAnimada || item.listaAnimada.length === 0) {
+            setFinished(true); // fall-safe
             return;
         }
 
@@ -888,8 +1068,6 @@ const SlotMachineCard = ({ item, onUpdate }) => {
         const itemsCount = item.listaAnimada.length;
         const finalTop = -itemHeight * (itemsCount - 1);
 
-        hasAnimated.current = true;
-        
         // Delay start
         const timer = setTimeout(() => {
             list.animate(
@@ -910,7 +1088,7 @@ const SlotMachineCard = ({ item, onUpdate }) => {
         }, item.delay + 200); // Wait for fade up + a bit
 
         return () => clearTimeout(timer);
-    }, [item]);
+    }, [item, finished]);
 
     const handleKartChange = (e) => {
         if (onUpdate) onUpdate('kart', e.target.value);

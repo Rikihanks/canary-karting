@@ -90,8 +90,8 @@ const Login = () => {
                     width: 100%;
                     padding: 12px;
                     border-radius: 8px;
-                    border: 1px solid #334155;
-                    background-color: #1e293b;
+                    border: 1px solid #1e2c48;
+                    background-color: #0e1524;
                     color: white;
                     font-size: 1rem;
                     transition: border-color 0.3s;

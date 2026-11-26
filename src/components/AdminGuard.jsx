@@ -75,12 +75,12 @@ const AdminGuard = ({ children }) => {
             <div className="container" style={{ textAlign: 'center', marginTop: '100px', maxWidth: '400px' }}>
                 <div style={{
                     padding: '30px',
-                    backgroundColor: 'rgba(30, 41, 59, 0.8)',
+                    backgroundColor: 'rgba(14,21,36, 0.8)',
                     borderRadius: '16px',
                     border: '1px solid rgba(255,255,255,0.1)',
                     boxShadow: '0 10px 30px rgba(0,0,0,0.5)'
                 }}>
-                    <i className="fa-solid fa-shield-cat" style={{ fontSize: '3rem', color: '#fbbf24', marginBottom: '20px' }}></i>
+                    <i className="fa-solid fa-shield-cat" style={{ fontSize: '3rem', color: '#ffd400', marginBottom: '20px' }}></i>
                     <h2 style={{ marginBottom: '20px', fontFamily: 'Russo One' }}>Acceso Restringido</h2>
                     <p style={{ marginBottom: '30px', color: '#94a3b8' }}>Esta zona es exclusiva para administradores.</p>
 

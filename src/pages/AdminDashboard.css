@@ -66,10 +66,10 @@
     color: var(--text-muted);
     font-size: 0.8rem;
     text-align: center;
-    background: rgba(251, 191, 36, 0.1);
+    background: rgba(255,212,0, 0.1);
     padding: 8px;
     border-radius: 6px;
-    border: 1px solid rgba(251, 191, 36, 0.2);
+    border: 1px solid rgba(255,212,0, 0.2);
 }
 
 /* Compact MOTD Section */

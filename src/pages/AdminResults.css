@@ -45,7 +45,7 @@
 }
 
 .race-select-card:hover {
-    background: rgba(59, 130, 246, 0.2);
+    background: rgba(11,92,220, 0.2);
     border-color: var(--accent);
     transform: translateY(-2px);
 }
@@ -75,7 +75,7 @@
 }
 
 .current-race-banner {
-    background: linear-gradient(90deg, rgba(59, 130, 246, 0.2), transparent);
+    background: linear-gradient(90deg, rgba(11,92,220, 0.2), transparent);
     padding: 20px;
     border-radius: 12px;
     border-left: 4px solid var(--accent);
@@ -139,8 +139,8 @@
 
 .form-group input,
 .form-group select {
-    background: #0f172a;
-    border: 1px solid #334155;
+    background: #05070d;
+    border: 1px solid #1e2c48;
     border-radius: 8px;
     padding: 10px;
     color: #fff;
@@ -202,7 +202,7 @@
 .cancel-btn {
     background: transparent;
     color: #94a3b8;
-    border: 1px solid #334155;
+    border: 1px solid #1e2c48;
     padding: 12px;
     border-radius: 8px;
     font-weight: bold;
@@ -222,7 +222,7 @@
 
 .save-btn:disabled,
 .delete-btn:disabled {
-    background: #475569;
+    background: #33415c;
     cursor: not-allowed;
 }
 
@@ -269,7 +269,7 @@
 }
 
 .clickable-row:hover {
-    background-color: rgba(59, 130, 246, 0.15);
+    background-color: rgba(11,92,220, 0.15);
 }
 
 .clickable-row td {

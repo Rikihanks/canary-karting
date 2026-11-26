@@ -271,7 +271,7 @@ const AssistanceConfirmation = () => {
                     content: '';
                     position: absolute;
                     inset: 0;
-                    background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.7));
+                    background: linear-gradient(135deg, rgba(5,7,13, 0.85), rgba(14,21,36, 0.7));
                     backdrop-filter: blur(4px);
                     -webkit-backdrop-filter: blur(4px);
                     z-index: 1;
@@ -326,13 +326,13 @@ const AssistanceConfirmation = () => {
                 }
 
                 .header-date i {
-                    color: #3b82f6;
+                    color: #0b5cdc;
                 }
 
                 /* GLASS CARD */
                 .assistance-glass-card {
                     margin: 0 10px;
-                    background: rgba(30, 41, 59, 0.4);
+                    background: rgba(14,21,36, 0.4);
                     backdrop-filter: blur(12px);
                     -webkit-backdrop-filter: blur(12px);
                     border-radius: 24px;
@@ -360,8 +360,8 @@ const AssistanceConfirmation = () => {
                 }
 
                 .division-warning {
-                    background: rgba(245, 158, 11, 0.1);
-                    border: 1px solid rgba(245, 158, 11, 0.2);
+                    background: rgba(224,184,0, 0.1);
+                    border: 1px solid rgba(224,184,0, 0.2);
                     border-radius: 12px;
                     padding: 12px 15px;
                     display: flex;
@@ -369,7 +369,7 @@ const AssistanceConfirmation = () => {
                     align-items: center;
                     margin-bottom: 25px;
                     font-size: 0.85rem;
-                    color: #fcd34d;
+                    color: #ffd400;
                 }
 
                 /* FORM PREMIUM */
@@ -388,13 +388,13 @@ const AssistanceConfirmation = () => {
                 }
 
                 .form-group-premium label i {
-                    color: #3b82f6;
+                    color: #0b5cdc;
                     font-size: 0.8rem;
                 }
 
                 .premium-input, .premium-select {
                     width: 100%;
-                    background: rgba(15, 23, 42, 0.5);
+                    background: rgba(5,7,13, 0.5);
                     border: 1px solid rgba(255, 255, 255, 0.1);
                     border-radius: 12px;
                     padding: 14px 16px;
@@ -405,9 +405,9 @@ const AssistanceConfirmation = () => {
 
                 .premium-input:focus, .premium-select:focus {
                     outline: none;
-                    border-color: #3b82f6;
-                    background: rgba(15, 23, 42, 0.8);
-                    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+                    border-color: #0b5cdc;
+                    background: rgba(5,7,13, 0.8);
+                    box-shadow: 0 0 0 4px rgba(11,92,220, 0.1);
                 }
 
                 .premium-input:disabled {
@@ -425,7 +425,7 @@ const AssistanceConfirmation = () => {
                     width: 100%;
                     margin-top: 10px;
                     padding: 16px;
-                    background: linear-gradient(135deg, #3b82f6, #2563eb);
+                    background: linear-gradient(135deg, #0b5cdc, #0847ab);
                     border: none;
                     border-radius: 14px;
                     color: white;
@@ -437,12 +437,12 @@ const AssistanceConfirmation = () => {
                     gap: 12px;
                     cursor: pointer;
                     transition: all 0.3s ease;
-                    box-shadow: 0 10px 20px rgba(37, 99, 235, 0.2);
+                    box-shadow: 0 10px 20px rgba(8,71,171, 0.2);
                 }
 
                 .btn-confirm-premium:hover:not(:disabled) {
                     transform: translateY(-2px);
-                    box-shadow: 0 15px 30px rgba(37, 99, 235, 0.4);
+                    box-shadow: 0 15px 30px rgba(8,71,171, 0.4);
                 }
 
                 .btn-confirm-premium:active:not(:disabled) {
@@ -450,7 +450,7 @@ const AssistanceConfirmation = () => {
                 }
 
                 .btn-confirm-premium:disabled {
-                    background: #334155;
+                    background: #1e2c48;
                     color: #64748b;
                     cursor: not-allowed;
                     box-shadow: none;
@@ -484,7 +484,7 @@ const AssistanceConfirmation = () => {
                 .modal-overlay {
                     position: fixed;
                     inset: 0;
-                    background: rgba(2, 6, 23, 0.85);
+                    background: rgba(4,6,11, 0.85);
                     backdrop-filter: blur(8px);
                     display: flex;
                     align-items: center;
@@ -494,7 +494,7 @@ const AssistanceConfirmation = () => {
                 }
 
                 .modal-container-premium {
-                    background: #1e293b;
+                    background: #0e1524;
                     border: 1px solid rgba(255,255,255,0.1);
                     border-radius: 24px;
                     width: 100%;
@@ -526,7 +526,7 @@ const AssistanceConfirmation = () => {
                 }
 
                 .confirmation-summary {
-                    background: rgba(15, 23, 42, 0.5);
+                    background: rgba(5,7,13, 0.5);
                     border-radius: 16px;
                     padding: 15px;
                 }
@@ -564,7 +564,7 @@ const AssistanceConfirmation = () => {
                 .btn-modal-cancel {
                     padding: 12px;
                     background: transparent;
-                    border: 1px solid #334155;
+                    border: 1px solid #1e2c48;
                     color: #94a3b8;
                     border-radius: 12px;
                     cursor: pointer;
@@ -573,7 +573,7 @@ const AssistanceConfirmation = () => {
 
                 .btn-modal-confirm {
                     padding: 12px;
-                    background: #3b82f6;
+                    background: #0b5cdc;
                     border: none;
                     color: white;
                     border-radius: 12px;

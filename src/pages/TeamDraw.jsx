@@ -349,7 +349,7 @@ const TeamDraw = () => {
     const exportImage = async () => {
         if (resultsRef.current) {
             const canvas = await html2canvas(resultsRef.current, {
-                backgroundColor: '#090d17',
+                backgroundColor: '#04060b',
                 scale: 2
             });
             const link = document.createElement('a');
@@ -440,7 +440,7 @@ const TeamDraw = () => {
                                         '--x': `${Math.random() * 140 - 70}vmax`,
                                         '--y': `${Math.random() * 140 - 70}vmax`,
                                         '--r': `${Math.random() * 1000}deg`,
-                                        '--c': ['#fbbf24', '#3b82f6', '#ffffff', '#ffd700', '#60a5fa'][i % 5]
+                                        '--c': ['#ffd400', '#0b5cdc', '#ffffff', '#ffd400', '#4f8dff'][i % 5]
                                     }}></div>
                                 ))}
                             </div>

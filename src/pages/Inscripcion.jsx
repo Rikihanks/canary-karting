@@ -172,8 +172,8 @@ const Inscripcion = () => {
                     width: 100%;
                     padding: 12px;
                     border-radius: 8px;
-                    border: 1px solid #334155;
-                    background-color: #1e293b;
+                    border: 1px solid #1e2c48;
+                    background-color: #0e1524;
                     color: white;
                     font-size: 1rem;
                     transition: border-color 0.3s;
@@ -218,13 +218,13 @@ const Inscripcion = () => {
                     font-weight: 700;
                     text-transform: uppercase;
                     transition: all 0.3s;
-                    box-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
+                    box-shadow: 0 0 10px rgba(11,92,220, 0.2);
                 }
 
                 .neon-link:hover {
                     background-color: var(--accent);
                     color: white;
-                    box-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
+                    box-shadow: 0 0 20px rgba(11,92,220, 0.6);
                 }
 
                 #form-message {

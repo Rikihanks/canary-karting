@@ -405,7 +405,7 @@ const RaceDetail = () => {
                     }
 
                     .unfinished-card {
-                        background: rgba(30, 41, 59, 0.4);
+                        background: rgba(14,21,36, 0.4);
                         backdrop-filter: blur(10px);
                         -webkit-backdrop-filter: blur(10px);
                         padding: 40px 20px;
@@ -467,14 +467,14 @@ const RaceDetail = () => {
                         font-size: 0.95rem;
                         text-transform: uppercase;
                         letter-spacing: 0.05em;
-                        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+                        box-shadow: 0 4px 15px rgba(11,92,220, 0.3);
                         transition: all 0.3s ease;
                     }
 
                     .btn-assistance:hover {
                         background: var(--accent-hover);
                         transform: translateY(-2px);
-                        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+                        box-shadow: 0 6px 20px rgba(11,92,220, 0.4);
                     }
 
                     .btn-assistance i {
@@ -484,7 +484,7 @@ const RaceDetail = () => {
                     /* GLASS HEADER */
                     .glass-header {
                         position: relative;
-                        background: rgba(15, 23, 42, 0.4);
+                        background: rgba(5,7,13, 0.4);
                         padding: 30px 20px;
                         border-radius: 24px;
                         margin-bottom: 24px;
@@ -531,8 +531,8 @@ const RaceDetail = () => {
                         border: 1px solid rgba(255, 255, 255, 0.1);
                     }
 
-                    .chip-season { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
-                    .chip-division { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+                    .chip-season { background: rgba(11,92,220, 0.15); color: #4f8dff; }
+                    .chip-division { background: rgba(224,184,0, 0.15); color: #ffd400; }
 
                     .header-title {
                         font-size: 1.75rem;
@@ -554,12 +554,12 @@ const RaceDetail = () => {
 
                     .header-date i {
                         margin-right: 6px;
-                        color: #3b82f6;
+                        color: #0b5cdc;
                     }
 
                     /* SUBTLE GLASS SECTIONS */
                     #clasificacion-section, #resultado-section {
-                        background: rgba(30, 41, 59, 0.4);
+                        background: rgba(14,21,36, 0.4);
                         backdrop-filter: blur(8px);
                         -webkit-backdrop-filter: blur(8px);
                         border-radius: 16px;
@@ -580,7 +580,7 @@ const RaceDetail = () => {
                     }
 
                     .grid-container {
-                        background: rgba(15, 23, 42, 0.3) !important;
+                        background: rgba(5,7,13, 0.3) !important;
                         backdrop-filter: blur(6px);
                         -webkit-backdrop-filter: blur(6px);
                         box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.2);
@@ -614,7 +614,7 @@ const RaceDetail = () => {
                         position: absolute;
                         bottom: -10px;
                         right: 8px;
-                        background: rgba(15, 23, 42, 0.85);
+                        background: rgba(5,7,13, 0.85);
                         backdrop-filter: blur(8px);
                         -webkit-backdrop-filter: blur(8px);
                         padding: 3px 12px;
@@ -633,7 +633,7 @@ const RaceDetail = () => {
 
                     .grid-item:hover .grid-lap-time {
                         transform: translateY(-2px);
-                        background: rgba(30, 41, 59, 0.95);
+                        background: rgba(14,21,36, 0.95);
                         border-color: rgba(255, 255, 255, 0.2);
                     }
 
@@ -652,7 +652,7 @@ const RaceDetail = () => {
                     }
 
                     .grid-penalty {
-                        background: rgba(15, 23, 42, 0.85);
+                        background: rgba(5,7,13, 0.85);
                         backdrop-filter: blur(8px);
                         -webkit-backdrop-filter: blur(8px);
                         padding: 2px 8px;
@@ -690,7 +690,7 @@ const RaceDetail = () => {
                     }
 
                     .grid-kart {
-                        border: 2px solid rgba(59, 130, 246, 0.4);
+                        border: 2px solid rgba(11,92,220, 0.4);
                     }
 
                     .kart-top-left {
@@ -704,15 +704,15 @@ const RaceDetail = () => {
                         position: absolute;
                         top: -17px;
                         right: 8px;
-                        background: rgba(15, 23, 42, 0.85);
-                        border: 2px solid rgba(251, 191, 36, 0.4);
+                        background: rgba(5,7,13, 0.85);
+                        border: 2px solid rgba(255,212,0, 0.4);
                         backdrop-filter: blur(8px);
                         -webkit-backdrop-filter: blur(8px);
                         padding: 2px 8px;
                         border-radius: 8px;
                         font-size: 0.75rem;
                         font-weight: bold;
-                        color: #fbbf24;
+                        color: #ffd400;
                         display: flex;
                         align-items: center;
                         gap: 4px;
@@ -733,25 +733,25 @@ const RaceDetail = () => {
 
                     .grid-item:hover .grid-points-badge {
                         transform: translateY(-2px);
-                        background: rgba(30, 41, 59, 0.95);
+                        background: rgba(14,21,36, 0.95);
                     }
 
                     .grid-item:hover .grid-penalty {
                         transform: translateY(-2px);
-                        background: rgba(30, 41, 59, 0.95);
+                        background: rgba(14,21,36, 0.95);
                     }
 
                     .grid-lap-time.is-fastest {
-                        background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(217, 119, 6, 0.15));
-                        border: 1px solid rgba(251, 191, 36, 0.5);
-                        color: #fbbf24;
-                        box-shadow: 0 0 15px rgba(251, 191, 36, 0.25);
+                        background: linear-gradient(135deg, rgba(255,212,0, 0.25), rgba(217, 119, 6, 0.15));
+                        border: 1px solid rgba(255,212,0, 0.5);
+                        color: #ffd400;
+                        box-shadow: 0 0 15px rgba(255,212,0, 0.25);
                         font-weight: 800;
-                        text-shadow: 0 0 8px rgba(251, 191, 36, 0.3);
+                        text-shadow: 0 0 8px rgba(255,212,0, 0.3);
                     }
 
                     .grid-lap-time.is-fastest i {
-                        color: #fbbf24;
+                        color: #ffd400;
                         animation: pulse-gold 2s infinite;
                     }
 

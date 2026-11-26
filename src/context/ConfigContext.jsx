@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { getConfigData, getNewsData } from '../services/data';
+import { getConfigData } from '../services/data';
 
 const ConfigContext = createContext();
 
@@ -49,12 +49,9 @@ export const ConfigProvider = ({ children }) => {
     };
 
     const fetchConfigAndNews = async () => {
-        console.log(`Fetching config (Strict Live) & news...`);
+        console.log(`Fetching config (Strict Live)...`);
         try {
-            const [configData, newsData] = await Promise.all([
-                getConfigData(), // getConfigData now forces skipCache and no persistence
-                getNewsData(false) // News can still be cached
-            ]);
+            const configData = await getConfigData();
 
             const remoteVer = configData.update_ver || '1.0.0';
             const localVer = localStorage.getItem('update_ver');
@@ -66,24 +63,13 @@ export const ConfigProvider = ({ children }) => {
                 hasUpdate = true;
             }
 
-            const today = new Date();
-            today.setHours(23, 59, 59, 999);
-            const publishedNews = newsData.filter(item => {
-                if (window.location.hostname === 'localhost') return true;
-                return new Date(item.date) <= today;
-            });
-
-            const lastNewsCount = parseInt(localStorage.getItem('last_news_count') || '0');
-            const currentNewsCount = publishedNews.length;
-            const hasNewNews = currentNewsCount > lastNewsCount;
-
             const newConfig = {
                 ...config,
                 ...configData,
                 loading: false,
                 hasUpdate,
                 remoteVersion: remoteVer,
-                hasNewNews
+                hasNewNews: false
             };
 
             setConfig(newConfig);

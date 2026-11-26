@@ -35,7 +35,7 @@ async function _v3Fetch(url, options) {
 }
 
 
-async function getApiBaseUrl() {
+export async function getApiBaseUrl() {
     if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
         return 'http://localhost:3001';
     }
@@ -136,4 +136,76 @@ export async function saveItemV3(table, payload) {
         throw new Error(data.error || data.message || 'Error saving item');
     }
     return data;
+}
+
+// --- Stream draw (sorteo en directo) ---
+// Uses a direct fetch (not _v3Fetch) so a failure never opens the global
+// BackendErrorModal over the live stream. Returns a structured result instead.
+
+export async function saveSorteoToBackend(payload) {
+    if (!USE_V3) return { success: false, error: 'V3 desactivado' };
+    try {
+        const baseUrl = await getApiBaseUrl();
+        const response = await fetch(`${baseUrl}/api/v3/sorteo`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success) {
+            return { success: false, error: data.error || `Backend returned ${response.status}` };
+        }
+        return data;
+    } catch (error) {
+        return { success: false, error: error.message || 'Error de conexión' };
+    }
+}
+
+export async function getSorteoFromBackend({ id, idempotencyKey } = {}) {
+    if (!USE_V3) return { success: false, error: 'V3 desactivado' };
+    try {
+        const baseUrl = await getApiBaseUrl();
+        const url = id
+            ? `${baseUrl}/api/v3/sorteo/${encodeURIComponent(id)}`
+            : `${baseUrl}/api/v3/sorteo?idempotencyKey=${encodeURIComponent(idempotencyKey || '')}`;
+        const response = await fetch(url);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success) {
+            return { success: false, error: data.error || `Backend returned ${response.status}` };
+        }
+        return data;
+    } catch (error) {
+        return { success: false, error: error.message || 'Error de conexión' };
+    }
+}
+
+export async function getLatestSorteoFromBackend(division) {
+    if (!USE_V3) return { success: false, error: 'V3 desactivado' };
+    try {
+        const baseUrl = await getApiBaseUrl();
+        const query = division ? `?division=${encodeURIComponent(division)}` : '';
+        const response = await fetch(`${baseUrl}/api/v3/sorteo/latest${query}`);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success) {
+            return { success: false, error: data.error || `Backend returned ${response.status}` };
+        }
+        return data;
+    } catch (error) {
+        return { success: false, error: error.message || 'Error de conexión' };
+    }
+}
+
+export async function getSorteoDivisionsFromBackend() {
+    if (!USE_V3) return { success: false, error: 'V3 desactivado' };
+    try {
+        const baseUrl = await getApiBaseUrl();
+        const response = await fetch(`${baseUrl}/api/v3/sorteo/divisions`);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success) {
+            return { success: false, error: data.error || `Backend returned ${response.status}` };
+        }
+        return data;
+    } catch (error) {
+        return { success: false, error: error.message || 'Error de conexión' };
+    }
 }

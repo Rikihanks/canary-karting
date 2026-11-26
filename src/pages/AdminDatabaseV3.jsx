@@ -116,7 +116,7 @@ const AdminDatabaseV3 = () => {
         <div className="container push-top">
             <div className="admin-panel" style={{ background: 'var(--card-bg)', borderRadius: '12px', padding: '20px' }}>
                 <div className="panel-header" style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '15px', marginBottom: '20px' }}>
-                    <h2 style={{ fontFamily: 'Russo One', color: '#fbbf24' }}>
+                    <h2 style={{ fontFamily: 'Russo One', color: '#ffd400' }}>
                         <i className="fa-solid fa-database"></i> SQLite V3 Manager
                     </h2>
                     <p style={{ color: '#94a3b8', fontSize: '0.9rem' }}>Gestión de esquema y tablas del backend V3</p>
@@ -154,7 +154,7 @@ const AdminDatabaseV3 = () => {
                             <div className="fade-in">
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
                                     <h3>Esquema de: <code>{selectedTable}</code></h3>
-                                    <span style={{ fontSize: '0.8rem', background: '#1e293b', padding: '4px 8px', borderRadius: '4px', color: '#94a3b8' }}>
+                                    <span style={{ fontSize: '0.8rem', background: '#0e1524', padding: '4px 8px', borderRadius: '4px', color: '#94a3b8' }}>
                                         {columns.length} Columnas
                                     </span>
                                 </div>
@@ -178,7 +178,7 @@ const AdminDatabaseV3 = () => {
                                                     <td style={{ padding: '12px', textAlign: 'right' }}>
                                                         {col.pk !== 1 && (
                                                             <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                                                                <button onClick={() => handleRenameColumn(col.name)} disabled={modifying} style={{ background: 'transparent', border: '1px solid #475569', color: '#94a3b8', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer' }}>
+                                                                <button onClick={() => handleRenameColumn(col.name)} disabled={modifying} style={{ background: 'transparent', border: '1px solid #33415c', color: '#94a3b8', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer' }}>
                                                                     <i className="fa-solid fa-pen"></i>
                                                                 </button>
                                                                 <button onClick={() => handleDropColumn(col.name)} disabled={modifying} style={{ background: 'transparent', border: '1px solid #ef4444', color: '#ef4444', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer' }}>
@@ -194,7 +194,7 @@ const AdminDatabaseV3 = () => {
                                 </div>
 
                                 {/* Add Column Form */}
-                                <div className="add-column-form" style={{ marginTop: '20px', padding: '20px', background: 'rgba(59, 130, 246, 0.1)', border: '1px solid rgba(59, 130, 246, 0.2)', borderRadius: '8px' }}>
+                                <div className="add-column-form" style={{ marginTop: '20px', padding: '20px', background: 'rgba(11,92,220, 0.1)', border: '1px solid rgba(11,92,220, 0.2)', borderRadius: '8px' }}>
                                     <h4><i className="fa-solid fa-plus"></i> Añadir Nueva Columna</h4>
                                     <form onSubmit={handleAddColumn} style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
                                         <input
@@ -202,12 +202,12 @@ const AdminDatabaseV3 = () => {
                                             placeholder="Nombre de columna..."
                                             value={newCol.name}
                                             onChange={(e) => setNewCol({ ...newCol, name: e.target.value.replace(/[^a-zA-Z0-9_]/g, '') })}
-                                            style={{ flex: 1, padding: '10px', borderRadius: '6px', border: '1px solid #334155', background: '#0f172a', color: 'white' }}
+                                            style={{ flex: 1, padding: '10px', borderRadius: '6px', border: '1px solid #1e2c48', background: '#05070d', color: 'white' }}
                                         />
                                         <select
                                             value={newCol.type}
                                             onChange={(e) => setNewCol({ ...newCol, type: e.target.value })}
-                                            style={{ padding: '10px', borderRadius: '6px', border: '1px solid #334155', background: '#0f172a', color: 'white' }}
+                                            style={{ padding: '10px', borderRadius: '6px', border: '1px solid #1e2c48', background: '#05070d', color: 'white' }}
                                         >
                                             <option value="TEXT">TEXT</option>
                                             <option value="INTEGER">INTEGER</option>

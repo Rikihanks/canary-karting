@@ -4,7 +4,7 @@
     left: -9999px;
     width: 450px !important;
     height: 800px !important;
-    background: #090d17;
+    background: #04060b;
     color: white;
     font-family: 'Montserrat', sans-serif;
     overflow: hidden;
@@ -35,7 +35,7 @@
     width: 100%;
     margin-top: 20px;
     padding: 10px;
-    background-color: #1a233a;
+    background-color: #101a2e;
     border-radius: 12px;
     box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
     box-sizing: border-box;
@@ -62,17 +62,17 @@
 }
 
 .race-story-template .grid-piloto-container {
-    background-color: #1e293b;
+    background-color: #0e1524;
     /* --color-medium */
     height: 100%;
     padding: 5px 15px;
     display: flex;
     align-items: center;
     position: relative;
-    border-top: 2px solid #3b82f6;
+    border-top: 2px solid #0b5cdc;
     /* --color-accent */
-    border-left: 2px solid #3b82f6;
-    border-right: 2px solid #3b82f6;
+    border-left: 2px solid #0b5cdc;
+    border-right: 2px solid #0b5cdc;
     border-radius: 4px;
     box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
     box-sizing: border-box;
@@ -81,7 +81,7 @@
 .race-story-template .grid-pos {
     font-family: 'Russo One', sans-serif;
     font-size: 1.1em;
-    color: #fcd34d;
+    color: #ffd400;
     /* --color-secondary-accent */
     margin-right: 12px;
     min-width: 20px;
@@ -97,8 +97,8 @@
 }
 
 .race-story-template .grid-item[data-pos="1"] .grid-piloto-container {
-    background-color: #713e00;
-    border-color: #fcd34d;
+    background-color: #5a4a00;
+    border-color: #ffd400;
 }
 
 .race-story-template .grid-item[data-pos="1"] .grid-pos {
@@ -107,13 +107,13 @@
 }
 
 .race-story-template .grid-item.pos-podium .grid-piloto-container {
-    background-color: #2c3a50;
-    border-color: #60a5fa;
+    background-color: #16233d;
+    border-color: #4f8dff;
     /* --color-podium-blue */
 }
 
 .race-story-template .grid-item.pos-podium .grid-pos {
-    color: #60a5fa;
+    color: #4f8dff;
 }
 
 
@@ -157,7 +157,7 @@
 
 .race-story-template .glass-header {
     position: relative;
-    background: rgba(15, 23, 42, 0.4);
+    background: rgba(5,7,13, 0.4);
     padding: 30px 20px;
     border-radius: 24px;
     margin-bottom: 24px;
@@ -202,18 +202,24 @@
 }
 
 .race-story-template .chip-season {
-    background: rgba(59, 130, 246, 0.15);
-    color: #60a5fa;
+    background: rgba(11,92,220, 0.15);
+    color: #4f8dff;
 }
 
 .race-story-template .chip-division {
-    background: rgba(245, 158, 11, 0.15);
-    color: #fbbf24;
+    background: rgba(224,184,0, 0.15);
+    color: #ffd400;
 }
 
 .race-story-template .header-title {
     font-size: 1.6rem;
     font-weight: 900;
+    font-style: normal;
+    transform: none;
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    -webkit-text-fill-color: #f8fafc;
     color: #f8fafc;
     margin: 0 0 10px 0;
     letter-spacing: -0.02em;
@@ -232,11 +238,11 @@
 
 .race-story-template .header-date i {
     margin-right: 6px;
-    color: #3b82f6;
+    color: #0b5cdc;
 }
 
 .race-story-template #resultado-section {
-    background: rgba(30, 41, 59, 0.4);
+    background: rgba(14,21,36, 0.4);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     border-radius: 16px;
@@ -247,7 +253,7 @@
 
 .race-story-template h2 {
     font-family: 'Russo One', sans-serif;
-    color: #3b82f6;
+    color: #0b5cdc;
 }
 
 .story-footer-branding {

@@ -1,14 +1,4 @@
-import { fetchWithRetry, getDOTDResults } from './data';
-// Removed static import to avoid circular dependency with backendService.js
-
-
-// ==========================================
-// NEW V2 SPREADSHEET LINKS (PLACEHOLDERS)
-// ==========================================
-const PILOTS_V2_CSV_LINK = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQuMlsT6eU1TXBGack6DMmfi_b0V5WiyVljgfx_FvMJss8szInsydh8IYWlX1xC5W9OCAaTvVDFMdvq/pub?output=csv"; // REEMPLAZAR CON TU LINK PUBICADO
-const RESULTS_V2_CSV_LINK = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMne6l5w7ujgcLU3ePvvjCEi1w0iCLBecjA45Iw9bWYYtjgAcGfGRgdI9z9QKycTLvFv7lYnIgwAnD/pub?output=csv"; // REEMPLAZAR CON TU LINK PUBICADO
-const CALENDAR_V2_CSV_LINK = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTq8sBXfzKkBmGEUxaqB57exxTbF_0yYsHVaRsQ2F7HzCXoMVK8zW8630R4vtSvRn590pj-N65vFQek/pub?output=csv"; // Utiliza el mismo calendario que V1
-const TEAMS_V2_CSV_LINK = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRGiW1xkyLsAjvjeVK9w_EYJy-rXPRpZEd1ZXt-fHBJt09Uva1szI-bfRQj9qgLmFmOPobb6opJwTBt/pub?output=csv"; // Opcional, si quieres definir los logos de los equipos y la division de cada uno
+// Aggregation engine - imports backendService dynamically to avoid circular deps
 
 const POINTS_SYSTEM = {
     1: 25,
@@ -26,84 +16,6 @@ const POINTS_SYSTEM = {
 const POLE_POINTS = 1;
 const WIN_BONUS = 0;
 const FAST_LAP_POINTS = 1;
-
-// ==========================================
-// PARSERS FOR V2 SHEETS
-// ==========================================
-
-export function parsePilotsV2CSV(csvText) {
-    const lines = csvText.split('\n');
-    const pilots = [];
-    for (let i = 1; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line) continue;
-        const parts = line.split(',');
-        if (parts.length >= 5) {
-            pilots.push({
-                name: parts[0].trim(),
-                team: parts[1].trim(),
-                photo: parts[2] ? parts[2].trim() : "https://www.shutterstock.com/image-photo/formula-1-pilot-profile-silhouette-600nw-2666928449.jpg",
-                division: parseInt(parts[3].trim()) || 0,
-                season: parts[4] ? parts[4].trim() : "2026",
-                championship: parts[5] ? parts[5].trim() : "0",
-                dotdTimes: parts[6] ? parseInt(parts[6].trim()) : 0,
-                activo: parts[7] !== undefined ? (parseInt(parts[7].trim()) !== 0) : true,
-                puntos_ajuste: parts[8] ? parseInt(parts[8].trim()) : 0
-            });
-        }
-    }
-    return pilots;
-}
-
-export function parseResultsV2CSV(csvText) {
-    const lines = csvText.split('\n');
-    const results = [];
-    for (let i = 1; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line) continue;
-        const parts = line.split(',');
-
-        // Expected columns: Piloto, ID_Circuito, Fecha, Division, Posicion_Clasificacion, Posicion_Final, Tiempo_Vuelta_Rapida, Es_Vuelta_Rapida, Condicion, Investigando, Sustituye_A, Tiempo_Vuelta_Rapida_Clasi
-        if (parts.length >= 8) {
-            results.push({
-                pilot: parts[0].trim(),
-                id_circuito: parts[1].trim(),
-                date: parts[2].trim(),
-                division: parseInt(parts[3].trim()) || 0,
-                pos_clasificacion: parseInt(parts[4].trim()) || 0,
-                pos_final: parseInt(parts[5].trim()) || 0,
-                tiempo_vuelta: parts[6].trim(),
-                es_vuelta_rapida: parts[7].trim().toUpperCase() === 'TRUE' || parts[7].trim().toUpperCase() === 'SI' || parseFloat(parts[7].trim()) == 1,
-                condicion: parts[8] ? parts[8].trim() : "Seco",
-                investigating: parts[9] ? (parseInt(parts[9].trim()) || 0) : 0,
-                replaces: parts[10] ? parts[10].trim() : "",
-                tiempo_qualy: parts[11] ? parts[11].trim() : "",
-                temporada: parts[12] ? parts[12].trim() : "2026",
-                sancion: parts[13] ? (parseInt(parts[13].trim()) || 0) : 0,
-                amonestacion: parts[14] ? (parseInt(parts[14].trim()) || 0) : 0,
-                descalificacion: parts[15] ? (parseInt(parts[15].trim()) || 0) : 0
-            });
-        }
-    }
-    return results;
-}
-
-export function parseTeamsV2CSV(csvText) {
-    const lines = csvText.split('\n');
-    const teams = [];
-    for (let i = 1; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line) continue;
-        const parts = line.split(',');
-        if (parts.length >= 2) {
-            teams.push({
-                name: parts[0].trim(),
-                logo: parts[1] ? parts[1].trim() : "",
-            });
-        }
-    }
-    return teams;
-}
 
 // ==========================================
 // AGGREGATION ENGINE
@@ -346,7 +258,7 @@ async function buildAggregatedData() {
     return aggregationCache;
 }
 
-export async function getLeaderboardDataV2(skipCache = false) {
+export async function getLeaderboardData(skipCache = false) {
     if (!aggregationCache || skipCache) {
         await buildAggregatedData();
     }
@@ -354,14 +266,14 @@ export async function getLeaderboardDataV2(skipCache = false) {
     return Array.from(aggregationCache.pilotsMap.values()).filter(p => p.activo !== false);
 }
 
-export async function getTeamsDataV2(skipCache = false) {
+export async function getTeamsData(skipCache = false) {
     if (!aggregationCache || skipCache) {
         await buildAggregatedData();
     }
     return Array.from(aggregationCache.teamsMap.values());
 }
 
-export async function getResultsDataV2(skipCache = false) {
+export async function getResultsData(skipCache = false) {
     if (!aggregationCache || skipCache) {
         await buildAggregatedData();
     }
