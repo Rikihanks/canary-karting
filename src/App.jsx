@@ -28,6 +28,7 @@ const AssistanceConfirmation = lazy(() => import('./pages/AssistanceConfirmation
 const Sorteo = lazy(() => import('./pages/Sorteo'));
 const SorteoStream = lazy(() => import('./pages/SorteoStream'));
 const SorteoSummary = lazy(() => import('./pages/SorteoSummary'));
+const Jornada2027 = lazy(() => import('./pages/jornada2027/Jornada2027'));
 const Login = lazy(() => import('./pages/Login'));
 const Teams = lazy(() => import('./pages/Teams'));
 const TeamProfile = lazy(() => import('./pages/TeamProfile'));
@@ -159,6 +160,12 @@ function App() {
                     } />
 
                     <Route path="/sorteo-resumen" element={<SorteoSummary />} />
+
+                    <Route path="/jornada-2027" element={
+                      <AdminGuard>
+                        <Jornada2027 />
+                      </AdminGuard>
+                    } />
 
                     <Route path="/login" element={
                       <FeatureGuard feature="login">

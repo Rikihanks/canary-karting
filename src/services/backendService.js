@@ -209,3 +209,73 @@ export async function getSorteoDivisionsFromBackend() {
         return { success: false, error: error.message || 'Error de conexión' };
     }
 }
+
+export async function getPilotSorteosFromBackend(name, season) {
+    if (!USE_V3) return { success: false, error: 'V3 desactivado' };
+    try {
+        const baseUrl = await getApiBaseUrl();
+        const params = new URLSearchParams({ name: String(name || '') });
+        if (season) params.set('season', String(season));
+        const response = await fetch(`${baseUrl}/api/v3/sorteo/pilot?${params.toString()}`);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success) {
+            return { success: false, error: data.error || `Backend returned ${response.status}` };
+        }
+        return data;
+    } catch (error) {
+        return { success: false, error: error.message || 'Error de conexión' };
+    }
+}
+
+// --- Jornada de prueba (soft launch 2027) ---
+
+export async function getJornadaFromBackend(sorteoId) {
+    if (!USE_V3) return { success: false, error: 'V3 desactivado' };
+    try {
+        const baseUrl = await getApiBaseUrl();
+        const response = await fetch(`${baseUrl}/api/v3/jornada?sorteoId=${encodeURIComponent(sorteoId)}`);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success) {
+            return { success: false, error: data.error || `Backend returned ${response.status}` };
+        }
+        return data;
+    } catch (error) {
+        return { success: false, error: error.message || 'Error de conexión' };
+    }
+}
+
+export async function saveJornadaToBackend(payload) {
+    if (!USE_V3) return { success: false, error: 'V3 desactivado' };
+    try {
+        const baseUrl = await getApiBaseUrl();
+        const response = await fetch(`${baseUrl}/api/v3/jornada`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success) {
+            return { success: false, error: data.error || `Backend returned ${response.status}` };
+        }
+        return data;
+    } catch (error) {
+        return { success: false, error: error.message || 'Error de conexión' };
+    }
+}
+
+export async function deleteJornadaFromBackend(id) {
+    if (!USE_V3) return { success: false, error: 'V3 desactivado' };
+    try {
+        const baseUrl = await getApiBaseUrl();
+        const response = await fetch(`${baseUrl}/api/v3/jornada/${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success) {
+            return { success: false, error: data.error || `Backend returned ${response.status}` };
+        }
+        return data;
+    } catch (error) {
+        return { success: false, error: error.message || 'Error de conexión' };
+    }
+}

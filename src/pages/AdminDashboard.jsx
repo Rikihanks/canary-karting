@@ -191,6 +191,9 @@ const AdminDashboard = () => {
                         <Link to="/sorteo-stream" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none', background: 'rgba(239, 68, 68, 0.2)', border: '1px solid #ef4444', padding: '12px 16px', borderRadius: '8px', color: 'white', fontWeight: 'bold' }}>
                             <i className="fa-solid fa-tower-broadcast"></i> Sorteo en Directo (Stream)
                         </Link>
+                        <Link to="/jornada-2027" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none', background: 'rgba(245, 158, 11, 0.2)', border: '1px solid #f59e0b', padding: '12px 16px', borderRadius: '8px', color: 'white', fontWeight: 'bold' }}>
+                            <i className="fa-solid fa-weight-scale"></i> Jornada 2027 (Pesaje y Parrillas)
+                        </Link>
                         <Link to="/admin-asistencia" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none', background: 'rgba(16, 185, 129, 0.2)', border: '1px solid #10b981', padding: '12px 16px', borderRadius: '8px', color: 'white', fontWeight: 'bold' }}>
                             <i className="fa-solid fa-check-to-slot"></i> Panel de Asistencia
                         </Link>

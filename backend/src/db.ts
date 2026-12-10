@@ -5,7 +5,8 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const db: DatabaseType = new Database(path.join(__dirname, '..', 'database.sqlite'));
+const dbPath = process.env.DB_PATH || path.join(__dirname, '..', 'database.sqlite');
+const db: DatabaseType = new Database(dbPath);
 
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
@@ -78,6 +79,42 @@ export function initDatabase(): void {
             UNIQUE (carrera_id, orden),
             FOREIGN KEY (piloto_nombre, piloto_team, piloto_division, piloto_season)
                 REFERENCES pilots(name, team, division, season)
+        );
+
+        CREATE TABLE IF NOT EXISTS jornadas (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sorteo_id INTEGER NOT NULL UNIQUE REFERENCES sorteos(id) ON DELETE CASCADE,
+            division INTEGER NOT NULL,
+            season TEXT NOT NULL,
+            fecha TEXT,
+            id_circuito TEXT,
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE TABLE IF NOT EXISTS jornada_pilotos (
+            jornada_id INTEGER NOT NULL REFERENCES jornadas(id) ON DELETE CASCADE,
+            orden INTEGER NOT NULL CHECK (orden >= 1 AND orden <= 10),
+            nombre TEXT NOT NULL,
+            sustituye_a TEXT,
+            peso REAL,
+            PRIMARY KEY (jornada_id, orden)
+        );
+        CREATE TABLE IF NOT EXISTS jornada_posiciones (
+            jornada_id INTEGER NOT NULL REFERENCES jornadas(id) ON DELETE CASCADE,
+            fase TEXT NOT NULL CHECK (fase IN ('qualy', 'carrera1', 'carrera2')),
+            orden INTEGER NOT NULL CHECK (orden >= 1 AND orden <= 10),
+            posicion INTEGER NOT NULL CHECK (posicion >= 1 AND posicion <= 10),
+            vuelta_rapida INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY (jornada_id, fase, orden),
+            UNIQUE (jornada_id, fase, posicion)
+        );
+        CREATE TABLE IF NOT EXISTS jornada_desempates (
+            jornada_id INTEGER NOT NULL REFERENCES jornadas(id) ON DELETE CASCADE,
+            orden INTEGER NOT NULL CHECK (orden >= 1 AND orden <= 10),
+            vuelta1_ms INTEGER,
+            vuelta2_ms INTEGER,
+            vuelta3_ms INTEGER,
+            PRIMARY KEY (jornada_id, orden)
         );
     `);
 
