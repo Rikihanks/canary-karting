@@ -15,6 +15,31 @@ const formatSorteoDate = (raw) => {
     return date.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
 };
 
+const normalizeName = (name) => name ? name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim() : "";
+
+const calcularClasificacion = (leaderboard, totalStats, season, driverName) => {
+    if (!totalStats || !(Number(totalStats.division) > 0)) return null;
+    const division = Number(totalStats.division);
+    const rivales = leaderboard.filter(d => d.season === season && Number(d.division) === division);
+
+    const puntosPorPiloto = new Map();
+    rivales.forEach(d => {
+        const key = normalizeName(d.name);
+        puntosPorPiloto.set(key, (puntosPorPiloto.get(key) || 0) + (d.points || 0));
+    });
+
+    const ranking = Array.from(puntosPorPiloto.entries())
+        .map(([name, points]) => ({ name, points }))
+        .sort((a, b) => b.points - a.points);
+
+    const idx = ranking.findIndex(r => r.name === normalizeName(driverName));
+    if (idx === -1) return null;
+
+    const posicion = idx + 1;
+    const puntosLider = ranking[0] ? ranking[0].points : 0;
+    return { posicion, alLider: totalStats.points - puntosLider, esLider: posicion === 1 };
+};
+
 const Profile = () => {
     const [searchParams] = useSearchParams();
     const driverName = searchParams.get('driver');
@@ -23,6 +48,7 @@ const Profile = () => {
     const [driverStats, setDriverStats] = useState(null);
     const [driverHistory, setDriverHistory] = useState([]);
     const [sorteoKartHistory, setSorteoKartHistory] = useState([]);
+    const [clasif, setClasif] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -30,8 +56,6 @@ const Profile = () => {
     const [modalOpen, setModalOpen] = useState(false);
     const [modalTitle, setModalTitle] = useState('');
     const [modalContent, setModalContent] = useState(null);
-
-    const normalizeName = (name) => name ? name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim() : "";
 
     useEffect(() => {
         if (!driverName) {
@@ -72,6 +96,7 @@ const Profile = () => {
                     }), { points: 0, wins: 0, podiums: 0, poles: 0, sanciones: 0, amonestaciones: 0 });
 
                     setDriverStats(totalStats);
+                    setClasif(calcularClasificacion(leaderboard, totalStats, season, driverName));
                     setDriverHistory(history);
                     setSorteoKartHistory(sorteos);
                 }
@@ -258,6 +283,22 @@ const Profile = () => {
     const amonestacionCount = driverHistory.filter(r => r.amonestacion == 1).length;
     const dotd = driverStats.dotdTimes;
 
+    const [nombre, ...resto] = (driverStats.name || '').split(' ');
+    const apellidos = resto.join(' ') || nombre;
+
+    const champStr = String(driverStats.championship || "0");
+    let champCount = 0;
+    let champDetails = [];
+    if (champStr.includes(':')) {
+        champDetails = champStr.split('|').map(item => {
+            const [year, div] = item.split(':');
+            return { year, div };
+        });
+        champCount = champDetails.length;
+    } else {
+        champCount = parseInt(champStr) || 0;
+    }
+
     // Los karts utilizados salen de los sorteos en directo, agrupados por jornada.
 
     const handleRefresh = async () => {
@@ -292,6 +333,7 @@ const Profile = () => {
                 }), { points: 0, wins: 0, podiums: 0, poles: 0, sanciones: 0, amonestaciones: 0 });
 
                 setDriverStats(totalStats);
+                setClasif(calcularClasificacion(leaderboard, totalStats, season, driverName));
                 setDriverHistory(history);
                 setSorteoKartHistory(sorteos);
             }
@@ -305,179 +347,143 @@ const Profile = () => {
         <PullToRefresh onRefresh={handleRefresh} pullingContent={''}>
             <div className="container">
                 {/* Hero Section */}
-                <div className="driver-hero fade-in">
-                    <div className="hero-bg" style={{ backgroundImage: `url(${driverStats.photo})` }}></div>
-                    <div className="hero-content">
-                        <img src={driverStats.photo} alt={driverStats.name} className="driver-photo-hero" />
-                        <div className="driver-info-wrapper">
-                            <h1 className="driver-name-hero">{driverStats.name}</h1>
-                            <div className="team-name-badge">{driverStats.team}</div>
-                            <div className="division-badge">
-                                {driverStats.division == 0 ? 'Piloto Reserva' : driverStats.division + 'ª DIVISIÓN'}
-                            </div>
+                <section className="pf-hero fade-in">
+                    <img className="pf-hero-photo" src={driverStats.photo} alt={driverStats.name} />
+                    <div className="pf-hero-shade" aria-hidden="true"></div>
+                    <div className="pf-division-pill">
+                        <span className="pf-tri" aria-hidden="true"><span></span><span></span><span></span></span>
+                        {driverStats.division == 0 ? 'PILOTO RESERVA' : `${driverStats.division}ª DIVISIÓN`}
+                    </div>
+                    <div className="pf-hero-text">
+                        {resto.length > 0 && <span className="pf-first">{nombre}</span>}
+                        <h1 className="pf-last">{apellidos}</h1>
+                        <div className="pf-team">
+                            {driverStats.teamLogo && (
+                                <img
+                                    src={driverStats.teamLogo}
+                                    alt=""
+                                    className="pf-team-logo"
+                                    onError={(e) => { e.target.style.display = 'none'; }}
+                                />
+                            )}
+                            {driverStats.team}
+                            {driverStats.investigating === 1 && (
+                                <i
+                                    className="fa-solid fa-triangle-exclamation investigation-icon profile"
+                                    title="Bajo investigación"
+                                ></i>
+                            )}
                         </div>
                     </div>
-                    <div className="total-points-hero">
-                        <span className="points-val">
-                            <CountUp end={driverStats.points} />
-                        </span>
-                        <span className="points-label">PUNTOS</span>
-                        {driverStats.investigating === 1 && (
-                            <i
-                                className="fa-solid fa-triangle-exclamation investigation-icon profile"
-                                title="Bajo investigación"
-                            ></i>
-                        )}
+                </section>
+
+                {/* Puntos / posición */}
+                <section className={`pf-kpis ${clasif && !clasif.esLider ? 'pf-kpis-3' : 'pf-kpis-2'}`}>
+                    <div className="pf-kpi">
+                        <span className="pf-kpi-label">PUNTOS</span>
+                        <span className="pf-kpi-value pf-yellow"><CountUp end={driverStats.points} /></span>
                     </div>
-                </div>
+                    {clasif && (
+                        <div className="pf-kpi">
+                            <span className="pf-kpi-label">POSICIÓN</span>
+                            <span className="pf-kpi-value">{clasif.posicion}º</span>
+                        </div>
+                    )}
+                    {clasif && !clasif.esLider && (
+                        <div className="pf-kpi">
+                            <span className="pf-kpi-label">AL LÍDER</span>
+                            <span className="pf-kpi-value pf-dim">{`−${Math.abs(clasif.alLider)}`}</span>
+                        </div>
+                    )}
+                </section>
 
-                {/* Statistics Section */}
-                <div className="stats-section fade-in" style={{ animationDelay: '0.05s' }}>
-                    <h2 className="section-title">ESTADÍSTICAS</h2>
+                {/* Campeonatos + piloto del día */}
+                <section className="pf-mini-grid fade-in" style={{ animationDelay: '0.05s' }}>
+                    <div className="pf-mini">
+                        <i className="fa-solid fa-trophy pf-ic-yellow"></i>
+                        <span className="pf-mini-label">Campeonatos ganados</span>
+                        <span className="pf-mini-value">{champCount}</span>
+                    </div>
+                    <div className="pf-mini">
+                        <i className="fa-solid fa-thumbs-up"></i>
+                        <span className="pf-mini-label">Piloto del día</span>
+                        <span className="pf-mini-value">{dotd}</span>
+                    </div>
+                </section>
+                {champDetails.length > 0 && (
+                    <div className="pf-champ-chips">
+                        {champDetails.map((detail, idx) => (
+                            <span key={idx} className="pf-champ-chip">{detail.year} ({detail.div}ª División)</span>
+                        ))}
+                    </div>
+                )}
 
-                    {/* Championships Section (Most Important) */}
-                    {(() => {
-                        const champStr = String(driverStats.championship || "0");
-                        let champCount = 0;
-                        let champDetails = [];
+                {/* Estadísticas de la temporada */}
+                <section className="pf-block fade-in" style={{ animationDelay: '0.1s' }}>
+                    <h2 className="pf-block-title">ESTADÍSTICAS DE LA TEMPORADA</h2>
+                    <div className="pf-stats">
+                        <div className="pf-stat toggle-modal" style={{ cursor: 'pointer' }} onClick={() => openModal('victories')}>
+                            <span className="pf-stat-label"><span className="pf-dot" style={{ background: 'var(--ck-yellow)' }}></span>VICTORIAS</span>
+                            <span className="pf-stat-value">{victories}</span>
+                        </div>
+                        <div className="pf-stat toggle-modal" style={{ cursor: 'pointer' }} onClick={() => openModal('podiums')}>
+                            <span className="pf-stat-label"><span className="pf-dot" style={{ background: 'var(--ck-medal-silver)' }}></span>PODIOS</span>
+                            <span className="pf-stat-value">{podiums}</span>
+                        </div>
+                        <div className="pf-stat toggle-modal" style={{ cursor: 'pointer' }} onClick={() => openModal('poles')}>
+                            <span className="pf-stat-label"><span className="pf-dot" style={{ background: '#a78bfa' }}></span>POLES</span>
+                            <span className="pf-stat-value">{poles}</span>
+                        </div>
+                        <div className="pf-stat toggle-modal" style={{ cursor: 'pointer' }} onClick={() => openModal('fastLaps')}>
+                            <span className="pf-stat-label"><span className="pf-dot" style={{ background: '#fb923c' }}></span>V. RÁPIDAS</span>
+                            <span className="pf-stat-value">{fastLaps}</span>
+                        </div>
+                        <div className="pf-stat">
+                            <span className="pf-stat-label"><span className="pf-dot" style={{ background: '#f87171' }}></span>SANCIONES</span>
+                            <span className="pf-stat-value">{sancionCount}</span>
+                        </div>
+                        <div className="pf-stat">
+                            <span className="pf-stat-label"><span className="pf-dot" style={{ background: '#facc15' }}></span>AVISOS</span>
+                            <span className="pf-stat-value">{amonestacionCount}</span>
+                        </div>
+                    </div>
+                </section>
 
-                        if (champStr.includes(':')) {
-                            // Detailed format: "2024:1|2023:2"
-                            champDetails = champStr.split('|').map(item => {
-                                const [year, div] = item.split(':');
-                                return { year, div };
-                            });
-                            champCount = champDetails.length;
-                        } else {
-                            // Simple count format
-                            champCount = parseInt(champStr) || 0;
-                        }
-
-                        return (
-                            <div className={`championship-section ${champCount > 0 ? 'gold-tier' : 'gray-tier'}`}
-                                style={{ flexDirection: 'column', textAlign: 'center', gap: '5px' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                                    <div className="champ-icon-wrapper">
-                                        <i className="fa-solid fa-trophy champ-icon"></i>
+                {sorteoKartHistory.length > 0 && (
+                    <section className="pf-block fade-in" style={{ animationDelay: '0.15s' }}>
+                        <div className="kart-history-head">
+                            <h2 className="pf-block-title">KARTS UTILIZADOS</h2>
+                            <span className="kart-history-hint">Por jornada</span>
+                        </div>
+                        <div className="kart-history-list">
+                            {sorteoKartHistory.map(sorteo => (
+                                <div className="kart-date-card" key={sorteo.sorteo_id}>
+                                    <div className="kart-date-head">
+                                        <span className="kart-date-title">
+                                            <i className="fa-regular fa-calendar"></i>
+                                            {formatSorteoDate(sorteo.created_at)}
+                                        </span>
+                                        <span className="kart-date-count">
+                                            {sorteo.carreras.length} {sorteo.carreras.length === 1 ? 'carrera' : 'carreras'}
+                                        </span>
                                     </div>
-                                    <div className="champ-info">
-                                        <span className="champ-count">{champCount}</span>
-                                        <span className="champ-label">CAMPEONATOS GANADOS</span>
-                                    </div>
-                                </div>
-                                {champDetails.length > 0 && (
-                                    <div className="champ-details-list" style={{ marginTop: '10px', display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
-                                        {champDetails.map((detail, idx) => (
-                                            <span key={idx} className="champ-badge" style={{
-                                                background: 'rgba(255,255,255,0.2)',
-                                                padding: '4px 8px',
-                                                borderRadius: '4px',
-                                                fontSize: '0.8rem',
-                                                fontWeight: 'bold',
-                                                color: '#fff'
-                                            }}>
-                                                {detail.year} ({detail.div}ª División)
+                                    <div className="kart-history-grid">
+                                        {sorteo.carreras.map(carrera => (
+                                            <span
+                                                className="kart-chip"
+                                                key={`${sorteo.sorteo_id}-${carrera.numero}`}
+                                                title={`Carrera ${carrera.numero}`}
+                                            >
+                                                <span className="kart-chip-race">C{carrera.numero}</span>
+                                                <span className="kart-chip-number">{carrera.kart}</span>
                                             </span>
                                         ))}
                                     </div>
-                                )}
-                            </div>
-                        );
-                    })()}
-
-                    {/* Stats Row */}
-                    <div className="stats-row">
-                        <div className="stat-card gold toggle-modal" onClick={() => openModal('victories')}>
-                            <div className="stat-icon-wrapper"><i className="fa-solid fa-trophy"></i></div>
-                            <div className="stat-info">
-                                <span className="stat-number">{victories}</span>
-                                <span className="stat-title">Victorias</span>
-                            </div>
+                                </div>
+                            ))}
                         </div>
-                        <div className="stat-card silver toggle-modal" onClick={() => openModal('podiums')}>
-                            <div className="stat-icon-wrapper"><i className="fa-solid fa-medal"></i></div>
-                            <div className="stat-info">
-                                <span className="stat-number">{podiums}</span>
-                                <span className="stat-title">Podios</span>
-                            </div>
-                        </div>
-                        <div className="stat-card purple toggle-modal" onClick={() => openModal('poles')}>
-                            <div className="stat-icon-wrapper"><i className="fa-solid fa-stopwatch"></i></div>
-                            <div className="stat-info">
-                                <span className="stat-number">{poles}</span>
-                                <span className="stat-title">Poles</span>
-                            </div>
-                        </div>
-                        <div className="stat-card orange toggle-modal" onClick={() => openModal('fastLaps')}>
-                            <div className="stat-icon-wrapper"><i className="fa-solid fa-bolt"></i></div>
-                            <div className="stat-info">
-                                <span className="stat-number">{fastLaps}</span>
-                                <span className="stat-title">Vueltas rápidas</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="disciplinary-row">
-                        <div className="stat-card penalty-card red">
-                            <div className="stat-icon-wrapper"><i className="fa-solid fa-triangle-exclamation"></i></div>
-                            <div className="stat-info">
-                                <span className="stat-number">{sancionCount}</span>
-                                <span className="stat-title">Sanciones</span>
-                            </div>
-                        </div>
-                        <div className="stat-card penalty-card yellow">
-                            <div className="stat-icon-wrapper"><i className="fa-solid fa-circle-exclamation"></i></div>
-                            <div className="stat-info">
-                                <span className="stat-number">{amonestacionCount}</span>
-                                <span className="stat-title">Amonestaciones</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="stat-card dotd">
-                        <div className="stat-icon-wrapper"><i className="fa-solid fa-thumbs-up"></i></div>
-                        <div className="stat-info">
-                            <span className="stat-number">{dotd}</span>
-                            <span className="stat-title">Veces elegido como piloto del día</span>
-                        </div>
-                    </div>
-
-                    {sorteoKartHistory.length > 0 && (
-                        <div className="kart-history-section">
-                            <div className="kart-history-head">
-                                <span className='stat-title'>Karts utilizados</span>
-                                <span className="kart-history-hint">Por jornada</span>
-                            </div>
-                            <div className="kart-history-list">
-                                {sorteoKartHistory.map(sorteo => (
-                                    <div className="kart-date-card" key={sorteo.sorteo_id}>
-                                        <div className="kart-date-head">
-                                            <span className="kart-date-title">
-                                                <i className="fa-regular fa-calendar"></i>
-                                                {formatSorteoDate(sorteo.created_at)}
-                                            </span>
-                                            <span className="kart-date-count">
-                                                {sorteo.carreras.length} {sorteo.carreras.length === 1 ? 'carrera' : 'carreras'}
-                                            </span>
-                                        </div>
-                                        <div className="kart-history-grid">
-                                            {sorteo.carreras.map(carrera => (
-                                                <span
-                                                    className="kart-chip"
-                                                    key={`${sorteo.sorteo_id}-${carrera.numero}`}
-                                                    title={`Carrera ${carrera.numero}`}
-                                                >
-                                                    <span className="kart-chip-race">C{carrera.numero}</span>
-                                                    <span className="kart-chip-number">{carrera.kart}</span>
-                                                </span>
-                                            ))}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-                </div>
+                    </section>
+                )}
 
                 {modalOpen && (
                     <div className="modal" style={{ display: 'flex' }} onClick={(e) => { if (e.target.className === 'modal') setModalOpen(false); }}>
@@ -509,307 +515,272 @@ const Profile = () => {
                         to { opacity: 1; transform: translateY(0); }
                     }
 
-                    .section-title {
-                        margin-top: 5px;
-                        font-family: 'Russo One', sans-serif;
-                        font-size: 0.75rem;
-                        color: #64748b;
-                        text-transform: uppercase;
-                        letter-spacing: 1.5px;
-                        margin-bottom: 10px;
-                        display: flex;
-                        align-items: center;
-                    }
-
-                    .section-title::after {
-                        content: '';
-                        flex-grow: 1;
-                        height: 2px;
-                        background: var(--ck-gradient-brand);
-                        opacity: 0.6;
-                    }
-
-                    .stats-section {
-                        background: rgba(14,21,36, 0.4);
-                        border: 1px solid rgba(255, 255, 255, 0.05);
-                        border-radius: 20px;
-                        padding: 14px;
-                        margin-bottom: 20px;
-                    }
-
-                    /* Hero Section */
-                    .driver-hero {
-                        background: linear-gradient(135deg, rgba(14,21,36, 0.8) 0%, rgba(5,7,13, 0.9) 100%);
-                        border-radius: 24px;
-                        padding: 30px 20px;
-                        text-align: center;
+                    /* Portada */
+                    .pf-hero {
                         position: relative;
-                        border: 1px solid rgba(255, 255, 255, 0.1);
-                        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-                        margin-bottom: 10px;
+                        height: 372px;
                         overflow: hidden;
+                        background: linear-gradient(180deg, #1a2232 0%, #0b0f19 100%);
+                        margin: -20px -20px 0;
                     }
 
-                    .hero-bg {
+                    .pf-hero-photo {
                         position: absolute;
-                        top: 0; left: 0; width: 100%; height: 100%;
-                        background-size: cover;
-                        background-position: center 20%;
-                        filter: blur(10px) brightness(0.25);
-                        transform: scale(1.1);
-                        z-index: 0;
-                    }
-
-                    .driver-hero::before {
-                        content: '';
-                        position: absolute;
-                        top: 0; left: 0; right: 0; height: 4px;
-                        background: var(--ck-gradient-brand);
-                        z-index: 2;
-                    }
-
-                    .driver-hero::after {
-                        content: '';
-                        position: absolute;
-                        right: -20px;
-                        top: 14px;
-                        width: 140px;
-                        height: 16px;
-                        background-image: conic-gradient(from 90deg, rgba(226, 232, 240, 0.6) 0 25%, transparent 0 50%, rgba(226, 232, 240, 0.6) 0 75%, transparent 0);
-                        background-size: 16px 16px;
-                        transform: rotate(-35deg);
-                        opacity: 0.25;
-                        pointer-events: none;
-                        z-index: 0;
-                    }
-
-                    .hero-content {
-                        position: relative;
-                        z-index: 1;
-                        display: flex;
-                        flex-direction: column;
-                        align-items: center;
-                    }
-
-                    .driver-photo-hero {
-                        width: 160px;
-                        height: 160px;
-                        border-radius: 20px;
-                        border: 4px solid rgba(255, 255, 255, 0.2);
-                        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-                        margin-bottom: 15px;
+                        inset: 0;
+                        width: 100%;
+                        height: 100%;
                         object-fit: cover;
-                        object-position: top;
+                        object-position: center 15%;
                     }
 
-                    .driver-info-wrapper {
-                        display: flex;
-                        flex-direction: column;
-                        align-items: center;
-                    }
-
-                    .driver-name-hero {
-                        font-family: 'Russo One', sans-serif;
-                        font-style: italic;
-                        font-size: 2.2rem;
-                        margin: 0;
-                        background: linear-gradient(180deg, #fff, var(--accent-bright));
-                        -webkit-background-clip: text;
-                        -webkit-text-fill-color: transparent;
-                        text-transform: uppercase;
-                        letter-spacing: 1px;
-                        line-height: 1.1;
-                        transform: skewX(var(--ck-skew));
-                    }
-
-                    .team-name-badge {
-                        color: #94a3b8;
-                        font-size: 1.1rem;
-                        margin-top: 6px;
-                        font-weight: 600;
-                    }
-
-                    .division-badge {
-                        display: inline-block;
-                        background: rgba(11,92,220, 0.15);
-                        color: var(--accent);
-                        padding: 6px 16px;
-                        border-radius: 20px;
-                        font-weight: 700;
-                        font-size: 0.9rem;
-                        margin-top: 8px;
-                        border: 1px solid rgba(11,92,220, 0.3);
-                    }
-
-                    .total-points-hero {
-                        margin-top: 18px;
-                        display: inline-flex;
-                        flex-direction: column;
-                        background: rgba(0, 0, 0, 0.5);
-                        backdrop-filter: blur(5px);
-                        position: relative;
-                        z-index: 1;
-                        padding: 10px 30px;
-                        border-radius: 12px;
-                        border: 1px solid rgba(255, 255, 255, 0.05);
-                    }
-
-                    .points-val {
-                        font-family: 'Russo One', sans-serif;
-                        font-size: 2.5rem;
-                        color: #ffd400;
-                        line-height: 1;
-                    }
-
-                    .points-label {
-                        font-size: 0.8rem;
-                        color: #94a3b8;
-                        letter-spacing: 2px;
-                        font-weight: 600;
-                    }
-
-                    /* Championship Section */
-                    .championship-section {
-                        border-radius: 12px;
-                        padding: 10px;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        gap: 10px;
-                        margin-bottom: 10px;
-                        position: relative;
-                        overflow: hidden;
-                        transform-style: preserve-3d;
-                        transition: all 0.3s ease;
-                    }
-
-                    .championship-section.gold-tier {
-                        background: linear-gradient(135deg, #e0b800 0%, #b38f00 100%);
-                        box-shadow: 0 10px 30px rgba(224,184,0, 0.4);
-                        border: 2px solid rgba(255, 255, 255, 0.2);
-                        animation: pulseGlow 3s infinite ease-in-out;
-                    }
-
-                    .championship-section.gray-tier {
-                        background: rgba(14,21,36, 0.4);
-                        border: 1px solid rgba(255, 255, 255, 0.05);
-                    }
-
-                    .championship-section.gray-tier .champ-icon {
-                        color: #64748b;
-                        filter: none;
-                    }
-
-                    .championship-section.gray-tier .champ-count {
-                        color: #94a3b8;
-                        text-shadow: none;
-                    }
-
-                    .championship-section.gray-tier .champ-label {
-                        color: #64748b;
-                    }
-
-                    @keyframes pulseGlow {
-                        0% { box-shadow: 0 10px 30px rgba(224,184,0, 0.4); }
-                        50% { box-shadow: 0 10px 40px rgba(224,184,0, 0.7); }
-                        100% { box-shadow: 0 10px 30px rgba(224,184,0, 0.4); }
-                    }
-
-                    .championship-section.gold-tier::before {
-                        content: '';
+                    .pf-hero-shade {
                         position: absolute;
-                        top: -50%;
-                        left: -50%;
-                        width: 200%;
-                        height: 200%;
-                        background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 60%);
-                        animation: rotateShine 10s linear infinite;
+                        left: 0;
+                        right: 0;
+                        bottom: 0;
+                        height: 230px;
+                        background: linear-gradient(180deg, rgba(5,7,13,0) 0%, rgba(5,7,13,.85) 55%, var(--bg-color) 100%);
                     }
 
-                    @keyframes rotateShine {
-                        from { transform: rotate(0deg); }
-                        to { transform: rotate(360deg); }
-                    }
-
-                    .champ-icon-wrapper {
-                        background: rgba(255, 255, 255, 0.2);
-                        width: 38px;
-                        height: 38px;
-                        border-radius: 50%;
+                    .pf-division-pill {
+                        position: absolute;
+                        top: 16px;
+                        left: 20px;
                         display: flex;
                         align-items: center;
-                        justify-content: center;
-                        backdrop-filter: blur(5px);
-                        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-                        z-index: 1;
+                        gap: 8px;
+                        padding: 6px 10px 6px 8px;
+                        border-radius: 999px;
+                        background: rgba(5,7,13,.55);
+                        border: 1px solid rgba(255,255,255,.14);
+                        font-size: 12px;
+                        font-weight: 600;
+                        letter-spacing: .4px;
+                        color: #fff;
                     }
 
-                    .champ-icon {
-                        font-size: 1.1rem;
-                        color: #FFF;
-                        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+                    .pf-tri {
+                        display: flex;
+                        width: 12px;
+                        height: 12px;
+                        border-radius: 2px;
+                        overflow: hidden;
                     }
 
-                    .champ-info {
+                    .pf-tri span { flex: 1; }
+                    .pf-tri span:nth-child(1) { background: var(--ck-white); }
+                    .pf-tri span:nth-child(2) { background: var(--ck-blue); }
+                    .pf-tri span:nth-child(3) { background: var(--ck-yellow); }
+
+                    .pf-hero-text {
+                        position: absolute;
+                        left: 20px;
+                        right: 20px;
+                        bottom: 22px;
                         display: flex;
                         flex-direction: column;
-                        z-index: 1;
-                        text-align: left;
+                        gap: 6px;
                     }
 
-                    .champ-count {
-                        font-family: 'Russo One', sans-serif;
-                        font-size: 1.4rem;
-                        color: white;
+                    .pf-first {
+                        font-size: 22px;
                         line-height: 1;
-                        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+                        color: rgba(255,255,255,.8);
+                        font-weight: 500;
                     }
 
-                    .champ-label {
-                        font-size: 0.65rem;
-                        color: rgba(255, 255, 255, 0.9);
-                        font-weight: 700;
-                        letter-spacing: 0.5px;
+                    .pf-last {
+                        margin: 0 !important;
+                        font-size: 46px;
+                        line-height: .95;
                         text-transform: uppercase;
+                        font-weight: 800;
+                        color: #fff !important;
+                        text-align: left;
+                        letter-spacing: -.5px;
+                        background: none !important;
+                        -webkit-background-clip: initial !important;
+                        background-clip: initial !important;
+                        -webkit-text-fill-color: #fff !important;
+                        transform: none !important;
+                        filter: none !important;
+                        font-style: normal !important;
                     }
 
-
-                    /* Stats Row */
-                    .stats-row {
-                        display: grid;
-                        grid-template-columns: repeat(2, 1fr);
-                        gap: 10px;
-                    }
-
-                    .stat-card {
-                        background: #0e1524;
-                        border-radius: 10px;
-                        padding: 10px 12px;
+                    .pf-team {
                         display: flex;
                         align-items: center;
-                        border: 1px solid rgba(255, 255, 255, 0.05);
-                        transition: transform 0.2s, box-shadow 0.2s;
-                        cursor: pointer;
+                        gap: 10px;
+                        font-size: 14px;
+                        color: rgba(255,255,255,.72);
+                        margin-top: 4px;
                     }
 
-                    .stat-card:active {
-                        transform: translateY(-5px);
-                        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+                    .pf-team-logo {
+                        width: 18px;
+                        height: 18px;
+                        object-fit: contain;
+                        border-radius: 4px;
                     }
 
-                    .stat-card.gold { background: linear-gradient(145deg, #0e1524, rgba(255,212,0, 0.1)); border-bottom: 3px solid #ffd400; }
-                    .stat-card.silver { background: linear-gradient(145deg, #0e1524, rgba(148, 163, 184, 0.1)); border-bottom: 3px solid #94a3b8; }
-                    .stat-card.purple { background: linear-gradient(145deg, #0e1524, rgba(168, 85, 247, 0.1)); border-bottom: 3px solid #a855f7; }
-                    .stat-card.orange { background: linear-gradient(145deg, #0e1524, rgba(249, 115, 22, 0.1)); border-bottom: 3px solid #f97316; }
-                    .stat-card.dotd { background: linear-gradient(145deg, #0e1524, rgba(11,92,220, 0.1)); border-bottom: 3px solid #0b5cdc; border-top: 0 }
+                    /* Puntos / posición */
+                    .pf-kpis {
+                        display: grid;
+                        border-top: 1px solid var(--ck-white-10);
+                        border-bottom: 1px solid var(--ck-white-10);
+                        margin: 0 0 14px;
+                    }
 
+                    .pf-kpis-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+                    .pf-kpis-2 { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+
+                    .pf-kpi {
+                        padding: 12px 0 12px 16px;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 2px;
+                    }
+
+                    .pf-kpi:first-child { padding-left: 0; }
+                    .pf-kpi + .pf-kpi { border-left: 1px solid var(--ck-white-10); }
+
+                    .pf-kpi-label {
+                        font-size: 11px;
+                        font-weight: 600;
+                        letter-spacing: 1.2px;
+                        color: rgba(255,255,255,.55);
+                    }
+
+                    .pf-kpi-value {
+                        font-family: 'Russo One', sans-serif;
+                        font-size: 32px;
+                        line-height: 1;
+                        color: #fff;
+                    }
+
+                    .pf-yellow { color: var(--ck-yellow); }
+                    .pf-dim { color: rgba(255,255,255,.85); }
+
+                    /* Campeonatos + piloto del día */
+                    .pf-mini-grid {
+                        display: grid;
+                        grid-template-columns: repeat(2, minmax(0, 1fr));
+                        gap: 8px;
+                    }
+
+                    .pf-mini {
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                        padding: 10px 12px;
+                        border-radius: var(--ck-radius-card);
+                        background: var(--ck-card-bg);
+                        border: 1px solid var(--ck-white-07);
+                    }
+
+                    .pf-mini i {
+                        font-size: 16px;
+                        flex-shrink: 0;
+                        color: #fff;
+                    }
+
+                    .pf-ic-yellow { color: var(--ck-yellow) !important; }
+
+                    .pf-mini-label {
+                        flex: 1;
+                        font-size: 11px;
+                        line-height: 1.25;
+                        color: rgba(255,255,255,.7);
+                    }
+
+                    .pf-mini-value {
+                        font-family: 'Russo One', sans-serif;
+                        font-size: 22px;
+                        line-height: 1;
+                        color: #fff;
+                    }
+
+                    .pf-champ-chip {
+                        font-size: 11px;
+                        padding: 3px 8px;
+                        border-radius: 999px;
+                        border: 1px solid var(--ck-yellow);
+                        color: var(--ck-yellow);
+                        display: inline-block;
+                        margin: 8px 6px 0 0;
+                    }
+
+                    /* Bloques */
+                    .pf-block { margin-top: 18px; }
+
+                    .pf-block-title {
+                        margin: 0 0 12px;
+                        font-size: 12px;
+                        font-weight: 600;
+                        letter-spacing: 1.6px;
+                        color: rgba(255,255,255,.55);
+                        text-align: left;
+                        font-style: normal;
+                        text-shadow: none;
+                        text-transform: none;
+                    }
+
+                    .pf-stats {
+                        display: grid;
+                        grid-template-columns: repeat(3, minmax(0, 1fr));
+                        gap: 8px;
+                    }
+
+                    .pf-stat {
+                        padding: 11px 12px;
+                        border-radius: var(--ck-radius-card);
+                        background: var(--ck-card-bg);
+                        border: 1px solid var(--ck-white-07);
+                        display: flex;
+                        flex-direction: column;
+                        gap: 6px;
+                    }
+
+                    .pf-stat.toggle-modal:active { transform: scale(.98); }
+
+                    .pf-stat-label {
+                        display: flex;
+                        align-items: center;
+                        gap: 6px;
+                        font-size: 10.5px;
+                        font-weight: 600;
+                        letter-spacing: .8px;
+                        color: rgba(255,255,255,.6);
+                    }
+
+                    .pf-dot {
+                        width: 6px;
+                        height: 6px;
+                        border-radius: 50%;
+                        flex-shrink: 0;
+                    }
+
+                    .pf-stat-value {
+                        font-family: 'Russo One', sans-serif;
+                        font-size: 28px;
+                        line-height: 1;
+                        color: #fff;
+                    }
+
+                    @media (min-width: 700px) {
+                        .pf-hero {
+                            margin: 0 0 0;
+                            border-radius: 24px;
+                        }
+                    }
+
+                    /* Historial de karts */
                     .kart-history-section {
-                        margin-top: 24px;
-                        background: #0e1524;
-                        border-radius: 10px;
+                        margin-top: 18px;
+                        background: var(--ck-card-bg);
+                        border-radius: var(--ck-radius-card);
                         padding: 16px 20px 20px;
-                        border: 1px solid rgba(255, 255, 255, 0.05);
-                        border-bottom: 3px solid var(--accent);
+                        border: 1px solid var(--ck-white-07);
                     }
 
                     .kart-history-head {
@@ -818,6 +789,10 @@ const Profile = () => {
                         justify-content: space-between;
                         gap: 12px;
                         margin-bottom: 12px;
+                    }
+
+                    .kart-history-head .pf-block-title {
+                        margin-bottom: 0;
                     }
 
                     .kart-history-hint {
@@ -836,9 +811,9 @@ const Profile = () => {
 
                     .kart-date-card {
                         padding: 10px 12px;
-                        border-radius: 10px;
-                        background: rgba(5, 7, 13, 0.45);
-                        border: 1px solid rgba(255, 255, 255, 0.06);
+                        border-radius: var(--ck-radius-card);
+                        background: var(--ck-card-bg);
+                        border: 1px solid var(--ck-white-07);
                     }
 
                     .kart-date-head {
@@ -872,16 +847,6 @@ const Profile = () => {
                         white-space: nowrap;
                     }
 
-                    .kart-history-section h3 {
-                        font-family: 'Russo One', sans-serif;
-                        color: var(--accent);
-                        font-size: 1rem;
-                        margin: 0 0 14px 0;
-                        display: flex;
-                        align-items: center;
-                        gap: 8px;
-                    }
-
                     .kart-history-grid {
                         display: flex;
                         flex-wrap: wrap;
@@ -894,9 +859,9 @@ const Profile = () => {
                         gap: 6px;
                         font-family: 'Russo One', sans-serif;
                         font-size: 0.92rem;
-                        color: var(--color-secondary-accent);
-                        background: rgba(242, 196, 0, 0.08);
-                        border: 1px solid rgba(242, 196, 0, 0.35);
+                        color: var(--ck-white);
+                        background: var(--ck-card-bg);
+                        border: 1px solid var(--ck-white-07);
                         padding: 4px 10px 4px 8px;
                         border-radius: 8px;
                         min-width: 0;
@@ -908,61 +873,13 @@ const Profile = () => {
                         font-size: 0.58rem;
                         font-weight: 800;
                         letter-spacing: 0.6px;
-                        color: #8ea0c0;
+                        color: var(--ck-blue);
                     }
 
                     .kart-chip-number {
                         line-height: 1;
+                        color: #fff;
                     }
-
-                    .stat-icon-wrapper {
-                        width: 30px;
-                        height: 30px;
-                        border-radius: 8px;
-                        background: rgba(255, 255, 255, 0.05);
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        font-size: 0.9rem;
-                        margin-right: 10px;
-                    }
-
-                    .gold .stat-icon-wrapper { color: #ffd400; }
-                    .silver .stat-icon-wrapper { color: #94a3b8; }
-                    .purple .stat-icon-wrapper { color: #a855f7; }
-                    .orange .stat-icon-wrapper { color: #f97316; }
-
-                    .stat-info {
-                        display: flex;
-                        flex-direction: column;
-                    }
-
-                    .stat-number {
-                        font-family: 'Russo One', sans-serif;
-                        font-size: 1.2rem;
-                        line-height: 1;
-                    }
-
-                    .stat-title {
-                        font-size: 0.65rem;
-                        color: #94a3b8;
-                        text-transform: uppercase;
-                        font-weight: 600;
-                    }
-
-                    /* Disciplinary Cards CSS Restored */
-                    .disciplinary-row {
-                        display: grid;
-                        grid-template-columns: 1fr 1fr;
-                        gap: 10px;
-                        margin-top: 5px;
-                        margin-bottom: 5px;
-                    }
-
-                    .penalty-card.red { background: linear-gradient(145deg, #0e1524, rgba(239, 68, 68, 0.1)); border-bottom: 3px solid #ef4444; }
-                    .penalty-card.yellow { background: linear-gradient(145deg, #0e1524, rgba(234, 179, 8, 0.1)); border-bottom: 3px solid #eab308; }
-                    .penalty-card.red .stat-icon-wrapper { color: #ef4444; }
-                    .penalty-card.yellow .stat-icon-wrapper { color: #eab308; }
 
                     /* Modal Styles */
                     .modal {
@@ -983,10 +900,10 @@ const Profile = () => {
                     }
 
                     .modal-content {
-                        background: linear-gradient(135deg, #0e1524 0%, #05070d 100%);
+                        background: var(--ck-card-bg);
                         padding: 2rem;
-                        border: 1px solid rgba(255, 255, 255, 0.1);
-                        border-radius: 24px;
+                        border: 1px solid var(--ck-white-10);
+                        border-radius: 16px;
                         width: 100%;
                         max-width: 650px;
                         max-height: 85vh;
@@ -1220,8 +1137,6 @@ const Profile = () => {
                     }
 
                     @media (max-width: 600px) {
-                        .driver-name-hero { font-size: 1.6rem; }
-                        .stat-card { padding: 15px; }
                         .modal { padding: 60px 15px 15px 15px; }
                         .modal-content { 
                             width: 100%; 
