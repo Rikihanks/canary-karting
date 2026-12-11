@@ -16,6 +16,9 @@ const Navbar = () => {
     const config = useConfig(); // Consume config context
     const isInstalled = usePWAInstallStatus();
 
+    // Temporada 2027: solo visible en local y en el entorno de test.
+    const isSeason2027Enabled = ['localhost', '127.0.0.1', 'rikihanks.github.io'].includes(window.location.hostname);
+
     useEffect(() => {
         const fetchUserPhoto = async () => {
             if (user) {
@@ -75,6 +78,7 @@ const Navbar = () => {
             to: "/clasificacion",
             label: "🏆 Clasificación Pilotos",
             subItems: [
+                ...(isSeason2027Enabled ? [{ to: "/clasificacion?season=2027", label: "Temporada 2027" }] : []),
                 { to: "/clasificacion?season=2026", label: "Temporada 2026" },
                 { to: "/clasificacion?season=2025", label: "Temporada 2025" }
             ]
@@ -84,6 +88,7 @@ const Navbar = () => {
             label: "🏆 Clasificación Equipos",
             feature: "teams",
             subItems: [
+                ...(isSeason2027Enabled ? [{ to: "/teams?season=2027", label: "Temporada 2027" }] : []),
                 { to: "/teams?season=2026", label: "Temporada 2026" },
                 { to: "/teams?season=2025", label: "Temporada 2025" }
             ]
@@ -93,7 +98,7 @@ const Navbar = () => {
         { to: "/votar", label: "🗳️ Piloto del día" },
         { to: "/races", label: "🏎️ Calendario Carreras", feature: "races" },
         { to: "/sorteo-resumen", label: "🏁 Resumen Sorteo" },
-        { to: "https://drive.google.com/file/d/1dsxBpYSdYimvLtnnlaab-4KDTN9g1-z5/view?usp=sharing", label: "📃 Reglamento 2026", external: true },
+        { to: "https://drive.google.com/file/d/1dsxBpYSdYimvLtnnlaab-4KDTN9g1-z5/view?usp=sharing", label: "📃 Reglamento", external: true },
         { to: "/install", label: "📱 Instalar App", hidden: isInstalled, className: "flash-animation" },
     ];
 
@@ -245,11 +250,11 @@ const Navbar = () => {
 
             {/* Mobile Sidebar */}
             <div id="mobile-menu" className="navbar-menu" data-visible={isMenuVisible}>
-                <div className="menu-header">
+                <div className={`menu-header${user ? '' : ' menu-header-centered'}`}>
                     {user && userPhoto ? (
                         <img src={userPhoto} alt={user.nombre} className="app-icon" style={{ width: '100px', height: '65px', borderRadius: '12px', objectFit: 'cover', objectPosition: 'top', border: 'none' }} />
                     ) : (
-                        <img src={`${import.meta.env.BASE_URL}icons/50.png`} alt="icon" className="app-icon" style={{ width: '50px', height: '50px', objectFit: 'contain' }} />
+                        <img src={`${import.meta.env.BASE_URL}icons/new-logo.jpeg`} alt="Canary Karting" className="app-icon ck-menu-logo" style={{ width: '130px', height: 'auto', objectFit: 'contain', mixBlendMode: 'screen' }} />
                     )}
                     {user &&
                         <Link key={user.nombre}
@@ -258,7 +263,6 @@ const Navbar = () => {
                             <span className="app-name">{user.nombre}</span>
                         </Link>
                     }
-                    {!user && <span className="app-name">Canary Karting</span>}
                 </div>
 
                 {renderNavLinks(true)}

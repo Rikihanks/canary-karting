@@ -2,19 +2,35 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PullToRefresh from 'react-simple-pull-to-refresh';
 import { getCalendarData } from '../services/data';
-import { useAuth } from '../context/AuthContext';
+
+const DIVISIONS = [1, 2, 3];
+
+const readCachedEvents = () => {
+    try {
+        const saved = localStorage.getItem('races_calendar_cache');
+        return saved ? JSON.parse(saved) : [];
+    } catch {
+        return [];
+    }
+};
+
+const normalizeDivision = (value) => {
+    const parsed = Number(value);
+    return DIVISIONS.includes(parsed) ? parsed : null;
+};
+
+const readSavedDivision = () => {
+    try {
+        return normalizeDivision(localStorage.getItem('selected_division_races'));
+    } catch {
+        return null;
+    }
+};
 
 const Races = () => {
-    const [events, setEvents] = useState(() => {
-        const savedEvents = localStorage.getItem('races_calendar_cache');
-        return savedEvents ? JSON.parse(savedEvents) : [];
-    });
+    const [events, setEvents] = useState(readCachedEvents);
     const [loading, setLoading] = useState(events.length === 0);
-    const [selectedDivision, setSelectedDivision] = useState(() => {
-        const saved = localStorage.getItem('selected_division_races');
-        return saved ? parseInt(saved) : null;
-    });
-    const { user } = useAuth();
+    const [selectedDivision, setSelectedDivision] = useState(readSavedDivision);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -27,30 +43,35 @@ const Races = () => {
                 setLoading(false);
             } catch (error) {
                 console.error(error);
-                if (events.length === 0) {
-                    setLoading(false);
-                }
+                setLoading(false);
             }
         };
         fetchData();
     }, []);
 
-    // Set the first division as default when events are loaded if none saved
+    // Si no hay división guardada (o no es válida), elegir la primera con eventos.
     useEffect(() => {
-        if (events.length > 0 && selectedDivision === null) {
-            const firstDivision = [...new Set(
-                events
-                    .filter(event => event.temporada == 2026)
-                    .map(event => parseInt(event.division))
-                    .filter(div => !isNaN(div))
-            )].sort((a, b) => a - b)[0];
-
-            if (firstDivision !== undefined) {
-                setSelectedDivision(firstDivision);
-                localStorage.setItem('selected_division_races', firstDivision);
-            }
+        if (selectedDivision !== null) return;
+        const available = DIVISIONS.find(div => events.some(event => (
+            parseInt(event.temporada, 10) === 2026 && parseInt(event.division, 10) === div
+        )));
+        const next = available ?? 1;
+        setSelectedDivision(next);
+        try {
+            localStorage.setItem('selected_division_races', String(next));
+        } catch {
+            /* ignore */
         }
     }, [events, selectedDivision]);
+
+    const handleDivisionChange = (division) => {
+        setSelectedDivision(division);
+        try {
+            localStorage.setItem('selected_division_races', String(division));
+        } catch {
+            /* ignore */
+        }
+    };
 
     const handleEventClick = (event) => {
         navigate(`/race-detail?id=${event.id_circuito}&date=${encodeURIComponent(event.fecha)}&circuitName=${encodeURIComponent(event.nombre)}&division=${event.division}`);
@@ -70,14 +91,10 @@ const Races = () => {
     };
 
     // Filter events by temporada 2026 and selected division
-    const filteredEvents = events.filter(event => {
-        const isTemporada2026 = parseInt(event.temporada) === 2026;
-        const matchesDivision = parseInt(event.division) === parseInt(selectedDivision);
-        return isTemporada2026 && matchesDivision;
-    });
-
-    // Get unique divisions from temporada 2026 events
-    const divisions = [1, 2, 3];
+    const filteredEvents = events.filter(event => (
+        parseInt(event.temporada, 10) === 2026
+        && parseInt(event.division, 10) === selectedDivision
+    ));
 
     if (loading) return <div className="container" style={{ textAlign: 'center', color: '#94a3b8', paddingTop: '50px' }}><i className="fa-solid fa-spinner fa-spin"></i> Cargando calendario...</div>;
 
@@ -99,25 +116,22 @@ const Races = () => {
             <div className="container">
                 <br />
 
-                {/* Division filter dropdown */}
+                {/* Division filter tabs */}
                 <div className="division-select-container">
-                    <label htmlFor="division-filter" className="visually-hidden">
-                        Filtrar por División:
-                    </label>
-                    <select
-                        id="division-filter"
-                        className="division-dropdown"
-                        value={selectedDivision || ''}
-                        onChange={(e) => {
-                            const val = parseInt(e.target.value);
-                            setSelectedDivision(val);
-                            localStorage.setItem('selected_division_races', val);
-                        }}
-                    >
-                        {divisions.map(div => (
-                            <option key={div} value={div}>{div}º División </option>
+                    <div className="division-tabs" role="tablist" aria-label="Filtrar por división">
+                        {DIVISIONS.map(div => (
+                            <button
+                                key={div}
+                                type="button"
+                                role="tab"
+                                aria-selected={selectedDivision === div}
+                                className={`division-tab${selectedDivision === div ? ' active' : ''}`}
+                                onClick={() => handleDivisionChange(div)}
+                            >
+                                {div}ª División
+                            </button>
                         ))}
-                    </select>
+                    </div>
                     <div className="division-description">Consulta el calendario de la temporada 2026, confirma tu asistencia a la carrera y comprueba los resultados en este mismo sitio.</div>
                 </div>
 
@@ -125,10 +139,10 @@ const Races = () => {
                     {filteredEvents.length === 0 ? (
                         <p className="empty-message" style={{ textAlign: 'center', color: '#94a3b8' }}>No hay eventos programados para esta división.</p>
                     ) : (
-                        <ul className="event-list">
-                            {filteredEvents.map((event, index) => (
+                        <ul className="event-list" key={`list-${selectedDivision}`}>
+                            {filteredEvents.map((event) => (
                                 <li
-                                    key={index}
+                                    key={`${event.id_circuito}-${event.fecha}-${event.division}`}
                                     className={`event-item ${event.activa == 0 ? 'disabled' : ''} ${event.terminada == 1 && event.activa == 1 ? 'finished' : ''} ${getDivisionClass(event.division)}`}
                                     onClick={() => (event.activa != 0 || window.location.hostname === 'localhost') && handleEventClick(event)}
                                     style={{

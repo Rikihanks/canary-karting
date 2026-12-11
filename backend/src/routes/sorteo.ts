@@ -202,6 +202,70 @@ router.post('/api/v3/sorteo', (req: Request, res: Response) => {
     }
 });
 
+const normalizeName = (value: unknown): string => String(value ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+
+router.get('/api/v3/sorteo/pilot', (req: Request, res: Response) => {
+    const target = normalizeName(typeof req.query.name === 'string' ? req.query.name : '');
+    if (!target) {
+        return res.status(400).json({ success: false, error: 'Falta name' } satisfies ApiResponse);
+    }
+    const season = typeof req.query.season === 'string' ? req.query.season.trim() : '';
+
+    try {
+        const sorteos = (season
+            ? db.prepare('SELECT id, division, season, created_at FROM sorteos WHERE season = ? ORDER BY created_at DESC, id DESC').all(season)
+            : db.prepare('SELECT id, division, season, created_at FROM sorteos ORDER BY created_at DESC, id DESC').all()) as Array<Record<string, unknown>>;
+
+        const data: Array<Record<string, unknown>> = [];
+        for (const row of sorteos) {
+            const sorteo = loadSorteo(Number(row.id));
+            if (!sorteo) continue;
+
+            const carreras: Array<{ numero: unknown; kart: unknown; nombre: unknown }> = [];
+            for (const carrera of (sorteo.carreras as Array<{ numero: unknown; asignaciones?: Record<string, unknown>[] }>)) {
+                const mine = (carrera.asignaciones || []).find(asignacion => (
+                    normalizeName(asignacion.nombre) === target
+                    || normalizeName(asignacion.piloto_nombre) === target
+                ));
+                if (mine) {
+                    carreras.push({
+                        numero: carrera.numero,
+                        kart: mine.kart_numero,
+                        nombre: mine.nombre,
+                    });
+                }
+            }
+
+            if (carreras.length > 0) {
+                data.push({
+                    sorteo_id: Number(row.id),
+                    division: row.division,
+                    season: row.season,
+                    created_at: row.created_at,
+                    carreras,
+                });
+            }
+        }
+
+        // Solo el sorteo más reciente de cada fecha (si hubo varios ese día).
+        const seenDates = new Set<string>();
+        const uniqueData = data.filter(item => {
+            const dateKey = String(item.created_at || '').slice(0, 10);
+            if (seenDates.has(dateKey)) return false;
+            seenDates.add(dateKey);
+            return true;
+        });
+
+        return res.json({ success: true, data: uniqueData } satisfies ApiResponse);
+    } catch (error) {
+        return res.status(500).json({ success: false, error: (error as Error).message } satisfies ApiResponse);
+    }
+});
+
 router.get('/api/v3/sorteo/divisions', (_req: Request, res: Response) => {
     try {
         const rows = db.prepare(

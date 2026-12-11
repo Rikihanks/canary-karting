@@ -16,15 +16,11 @@ const Maintenance = () => {
             <main className="mt-content">
                 <img className="mt-logo" src={LOGO_URL} alt="Canary Karting" />
 
-                <div className="mt-status">
-                    Mantenimiento en curso
-                </div>
-
                 <h1 className="mt-title">Estamos preparando algo... </h1>
 
                 <p className="mt-text">
                     Cosas interesantes están en camino. Estamos afinando los últimos detalles
-                    para que vuelvas a la pista con todo listo. Atento, volvemos muy pronto.
+                    para que esté todo listo. Pronto habrá mas noticias.
                 </p>
                 <p className="mt-foot">Gracias por la paciencia · Canary Karting</p>
             </main>

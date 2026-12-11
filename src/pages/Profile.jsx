@@ -1,9 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import PullToRefresh from 'react-simple-pull-to-refresh';
-import { getLeaderboardData, getDriverResults, clearCache } from '../services/data';
+import { getLeaderboardData, getDriverResults } from '../services/data';
+import { getPilotSorteosFromBackend } from '../services/backendService';
 import { logEvent } from '../services/telemetry';
 import CountUp from '../components/CountUp';
+
+const formatSorteoDate = (raw) => {
+    const value = String(raw || '').trim();
+    if (!value) return 'Sin fecha';
+    const iso = value.includes('T') ? value : `${value.replace(' ', 'T')}Z`;
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return value;
+    return date.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+};
 
 const Profile = () => {
     const [searchParams] = useSearchParams();
@@ -12,6 +22,7 @@ const Profile = () => {
 
     const [driverStats, setDriverStats] = useState(null);
     const [driverHistory, setDriverHistory] = useState([]);
+    const [sorteoKartHistory, setSorteoKartHistory] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -31,8 +42,12 @@ const Profile = () => {
 
         const fetchData = async () => {
             try {
-                const leaderboard = await getLeaderboardData();
-                const results = await getDriverResults();
+                const [leaderboard, results, sorteosRes] = await Promise.all([
+                    getLeaderboardData(),
+                    getDriverResults(),
+                    getPilotSorteosFromBackend(driverName, season),
+                ]);
+                const sorteos = sorteosRes.success && Array.isArray(sorteosRes.data) ? sorteosRes.data : [];
 
                 const searchNameNorm = normalizeName(driverName);
                 const pilotEntries = leaderboard.filter(d => normalizeName(d.name) === searchNameNorm && d.season === season);
@@ -58,6 +73,7 @@ const Profile = () => {
 
                     setDriverStats(totalStats);
                     setDriverHistory(history);
+                    setSorteoKartHistory(sorteos);
                 }
             } catch (err) {
                 console.error(err);
@@ -242,17 +258,18 @@ const Profile = () => {
     const amonestacionCount = driverHistory.filter(r => r.amonestacion == 1).length;
     const dotd = driverStats.dotdTimes;
 
-    const kartHistory = driverHistory
-        .filter(r => r.kart)
-        .map(r => ({ kart: r.kart, race: r.race, date: r.date, position: r.position }));
-
+    // Los karts utilizados salen de los sorteos en directo, agrupados por jornada.
 
     const handleRefresh = async () => {
         const { clearCache } = await import('../services/data');
         clearCache();
         try {
-            const leaderboard = await getLeaderboardData();
-            const results = await getDriverResults();
+            const [leaderboard, results, sorteosRes] = await Promise.all([
+                getLeaderboardData(),
+                getDriverResults(),
+                getPilotSorteosFromBackend(driverName, season),
+            ]);
+            const sorteos = sorteosRes.success && Array.isArray(sorteosRes.data) ? sorteosRes.data : [];
 
             const searchNameNorm = normalizeName(driverName);
             const pilotEntries = leaderboard.filter(d => normalizeName(d.name) === searchNameNorm && d.season === season);
@@ -276,6 +293,7 @@ const Profile = () => {
 
                 setDriverStats(totalStats);
                 setDriverHistory(history);
+                setSorteoKartHistory(sorteos);
             }
         } catch (err) {
             console.error(err);
@@ -424,12 +442,37 @@ const Profile = () => {
                         </div>
                     </div>
 
-                    {kartHistory.length > 0 && (
+                    {sorteoKartHistory.length > 0 && (
                         <div className="kart-history-section">
-                            <span className='stat-title'>Karts utilizados</span>
-                            <div className="kart-history-grid">
-                                {kartHistory.map((entry, i) => (
-                                    <span key={i} className="stat-number" style={{ marginTop: '5px' }}>{entry.kart} - </span>
+                            <div className="kart-history-head">
+                                <span className='stat-title'>Karts utilizados</span>
+                                <span className="kart-history-hint">Por jornada</span>
+                            </div>
+                            <div className="kart-history-list">
+                                {sorteoKartHistory.map(sorteo => (
+                                    <div className="kart-date-card" key={sorteo.sorteo_id}>
+                                        <div className="kart-date-head">
+                                            <span className="kart-date-title">
+                                                <i className="fa-regular fa-calendar"></i>
+                                                {formatSorteoDate(sorteo.created_at)}
+                                            </span>
+                                            <span className="kart-date-count">
+                                                {sorteo.carreras.length} {sorteo.carreras.length === 1 ? 'carrera' : 'carreras'}
+                                            </span>
+                                        </div>
+                                        <div className="kart-history-grid">
+                                            {sorteo.carreras.map(carrera => (
+                                                <span
+                                                    className="kart-chip"
+                                                    key={`${sorteo.sorteo_id}-${carrera.numero}`}
+                                                    title={`Carrera ${carrera.numero}`}
+                                                >
+                                                    <span className="kart-chip-race">C{carrera.numero}</span>
+                                                    <span className="kart-chip-number">{carrera.kart}</span>
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
                                 ))}
                             </div>
                         </div>
@@ -769,6 +812,66 @@ const Profile = () => {
                         border-bottom: 3px solid var(--accent);
                     }
 
+                    .kart-history-head {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 12px;
+                        margin-bottom: 12px;
+                    }
+
+                    .kart-history-hint {
+                        font-size: 0.64rem;
+                        font-weight: 800;
+                        letter-spacing: 1.2px;
+                        text-transform: uppercase;
+                        color: #64748b;
+                    }
+
+                    .kart-history-list {
+                        display: grid;
+                        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+                        gap: 10px;
+                    }
+
+                    .kart-date-card {
+                        padding: 10px 12px;
+                        border-radius: 10px;
+                        background: rgba(5, 7, 13, 0.45);
+                        border: 1px solid rgba(255, 255, 255, 0.06);
+                    }
+
+                    .kart-date-head {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 10px;
+                        margin-bottom: 8px;
+                    }
+
+                    .kart-date-title {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 8px;
+                        font-size: 0.82rem;
+                        font-weight: 700;
+                        color: #cbd5e1;
+                        text-transform: capitalize;
+                    }
+
+                    .kart-date-title i {
+                        color: #4f8dff;
+                    }
+
+                    .kart-date-count {
+                        font-size: 0.62rem;
+                        font-weight: 800;
+                        letter-spacing: 1px;
+                        text-transform: uppercase;
+                        color: #64748b;
+                        white-space: nowrap;
+                    }
+
                     .kart-history-section h3 {
                         font-family: 'Russo One', sans-serif;
                         color: var(--accent);
@@ -786,15 +889,30 @@ const Profile = () => {
                     }
 
                     .kart-chip {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 6px;
                         font-family: 'Russo One', sans-serif;
-                        font-size: 1rem;
-                        color: var(--accent);
-                        background: rgba(11,92,220, 0.1);
-                        border: 1px solid rgba(11,92,220, 0.2);
-                        padding: 4px 12px;
+                        font-size: 0.92rem;
+                        color: var(--color-secondary-accent);
+                        background: rgba(242, 196, 0, 0.08);
+                        border: 1px solid rgba(242, 196, 0, 0.35);
+                        padding: 4px 10px 4px 8px;
                         border-radius: 8px;
-                        min-width: 38px;
+                        min-width: 0;
                         text-align: center;
+                    }
+
+                    .kart-chip-race {
+                        font-family: 'Montserrat', sans-serif;
+                        font-size: 0.58rem;
+                        font-weight: 800;
+                        letter-spacing: 0.6px;
+                        color: #8ea0c0;
+                    }
+
+                    .kart-chip-number {
+                        line-height: 1;
                     }
 
                     .stat-icon-wrapper {
