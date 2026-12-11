@@ -197,7 +197,7 @@ const Home = () => {
                                         to={`/profile?driver=${encodeURIComponent(driver.name)}&season=${season}`}
                                         className="podium-card-link"
                                     >
-                                        <div className={`list-item rank-${rank}`} style={{ '--team-logo': `url(${driver.teamLogo})` }}>
+                                        <div className={`list-item pilot-item rank-${rank}`} style={{ '--team-logo': `url(${driver.teamLogo})` }}>
                                             <div className="crown-wrapper">
                                                 <i className="fa-solid fa-medal crown"></i>
                                             </div>
@@ -256,7 +256,7 @@ const Home = () => {
                                         to={`/profile?driver=${encodeURIComponent(driver.name)}&season=${season}`}
                                         className="list-item-link"
                                     >
-                                        <div className="list-item" style={{ '--team-logo': `url(${driver.teamLogo})` }}>
+                                        <div className="list-item pilot-item" style={{ '--team-logo': `url(${driver.teamLogo})` }}>
                                             <div className="rank-num">{rank}</div>
                                             <div className={`rank-indicator-area ${getDivisionName(driver.division)}`}>
                                                 {arrowsActive && activeDivision !== 1 && rank <= 2 && (

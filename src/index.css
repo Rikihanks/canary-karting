@@ -850,6 +850,45 @@ h2 {
     text-shadow: 2px 2px 3px #000000;
 }
 
+/* Rediseño 2027 "toques en blanco": clasificación de pilotos */
+.list-item.pilot-item:not(.rank-1):not(.rank-2):not(.rank-3) {
+    background: var(--ck-card-gradient);
+    border: 1px solid var(--ck-white-10);
+}
+
+.list-item.pilot-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 55%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--ck-white-45), transparent);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.list-item.pilot-item.rank-1::before {
+    background: linear-gradient(90deg, var(--ck-medal-gold), transparent);
+}
+
+.list-item.pilot-item.rank-2::before {
+    background: linear-gradient(90deg, var(--ck-medal-silver), transparent);
+}
+
+.list-item.pilot-item.rank-3::before {
+    background: linear-gradient(90deg, var(--ck-medal-bronze), transparent);
+}
+
+.list-item.pilot-item .rank-num {
+    color: var(--ck-white);
+    text-shadow: var(--ck-blue-glow);
+}
+
+.list-item.pilot-item:not(.rank-1):not(.rank-2):not(.rank-3) .mini-avatar {
+    border: 1.5px solid var(--ck-white-22);
+}
+
 
 .division-description {
     text-align: center;
