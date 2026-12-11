@@ -188,17 +188,22 @@ const Navbar = () => {
 
     return (
         <nav className="navbar-wrapper">
+            <div className="navbar-checker" aria-hidden="true"></div>
             <div className="navbar-top">
                 <div className="navbar-left">
                     <button
                         className="menu-toggle"
+                        aria-label="Abrir menú"
                         aria-controls="mobile-menu"
                         aria-expanded={isMenuVisible}
                         onClick={toggleMenu}
                     >
-                        <i className={`fa-solid ${isMenuVisible ? '' : 'fa-bars'}`}></i>
+                        <span className="menu-toggle-bars" aria-hidden="true">
+                            <span></span><span></span><span></span>
+                        </span>
                     </button>
                     <div className="navbar-brand">
+                        <img src={`${import.meta.env.BASE_URL}icons/new-logo.jpeg`} alt="Canary Karting" className="navbar-logo" />
                         <span className="navbar-title">
                             Canary Karting
                         </span>
