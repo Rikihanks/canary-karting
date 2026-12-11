@@ -95,6 +95,40 @@ export default function PasoParrilla3({ sorteo, jornada, setDesempates }) {
     return set;
   }, [empatesPendientes]);
 
+  // Grupos de pilotos con los mismos puntos: los pendientes y también los ya
+  // resueltos, para que sus tiempos sigan visibles y se puedan corregir.
+  const gruposEmpate = useMemo(() => {
+    const porTotal = new Map();
+    parrilla.forEach((p) => {
+      if (!porTotal.has(p.total)) porTotal.set(p.total, []);
+      porTotal.get(p.total).push(p.orden);
+    });
+    const desempates = jornada?.desempates || [];
+    return [...porTotal.entries()]
+      .filter(([, ordenes]) => ordenes.length > 1)
+      .map(([total, ordenes]) => {
+        const subPendientes = empatesPendientes.filter((e) => e.ordenes.some((o) => ordenes.includes(o)));
+        const sinResolver = subPendientes.find((e) => e.vueltaNecesaria === null);
+        const necesaria = subPendientes.reduce((max, e) => Math.max(max, e.vueltaNecesaria ?? 0), 0);
+        let nivelGuardado = 0;
+        desempates
+          .filter((d) => ordenes.includes(Number(d.orden)))
+          .forEach((d) => {
+            [1, 2, 3].forEach((n) => {
+              if (d[`vuelta${n}_ms`] != null) nivelGuardado = Math.max(nivelGuardado, n);
+            });
+          });
+        return {
+          total,
+          ordenes,
+          pendiente: subPendientes.length > 0,
+          sinResolver: Boolean(sinResolver),
+          vueltaNecesaria: necesaria || null,
+          niveles: sinResolver ? 3 : Math.max(necesaria, nivelGuardado, 1),
+        };
+      });
+  }, [parrilla, empatesPendientes, jornada]);
+
   const guardarTiempo = (orden, nivel, ms) => {
     setDesempates((prev) => {
       const lista = Array.isArray(prev) ? prev.slice() : [];
@@ -126,26 +160,30 @@ export default function PasoParrilla3({ sorteo, jornada, setDesempates }) {
         </div>
       )}
 
-      {empatesPendientes.length > 0 && (
+      {gruposEmpate.length > 0 && (
         <div className="j27g-empates">
-          {empatesPendientes.map((empate) => {
-            const total = parrilla.find((p) => p.orden === empate.ordenes[0])?.total ?? 0;
+          {gruposEmpate.map((empate) => {
+            const total = empate.total;
             const nombres = empate.ordenes.map((o) => nombrePorOrden[o] ?? `Piloto ${o}`);
-            const niveles = empate.vueltaNecesaria ?? 3;
+            const niveles = empate.niveles;
             return (
-              <div className="j27g-empate" key={empate.ordenes.join('-')}>
+              <div className={`j27g-empate${empate.pendiente ? '' : ' j27g-empate-resuelto'}`} key={empate.ordenes.join('-')}>
                 <div className="j27g-empate-titulo">
                   Empate a {total} puntos: {nombres.join(' · ')}
                 </div>
 
-                {empate.vueltaNecesaria === null ? (
+                {empate.sinResolver ? (
                   <div className="j27g-empate-rojo">
                     Siguen empatados tras 3 vueltas. Decide el orden fuera de la app.
                   </div>
-                ) : (
+                ) : empate.pendiente ? (
                   <div className="j27g-empate-texto">
                     Introduce la {ETIQUETAS_VUELTA[empate.vueltaNecesaria - 1]} de cada piloto
                     (juntando la Carrera 1 y la Carrera 2)
+                  </div>
+                ) : (
+                  <div className="j27g-empate-ok">
+                    <i className="fa-solid fa-check"></i> Empate resuelto. Si te equivocaste en un tiempo, corrígelo aquí.
                   </div>
                 )}
 
@@ -256,6 +294,8 @@ export default function PasoParrilla3({ sorteo, jornada, setDesempates }) {
         .j27g-empate-titulo { color: #ffd400; font-weight: 800; font-size: 1.05rem; }
         .j27g-empate-texto { color: var(--text-muted); font-size: 0.95rem; }
         .j27g-empate-rojo { color: var(--danger); font-weight: 700; font-size: 0.95rem; }
+        .j27g-empate-ok { color: #22c55e; font-weight: 600; font-size: 0.95rem; }
+        .j27g-empate-resuelto { opacity: 0.85; border-color: rgba(34, 197, 94, 0.4) !important; }
 
         .j27g-empate-filas { display: flex; flex-direction: column; gap: 10px; }
         .j27g-empate-fila {
