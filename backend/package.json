@@ -9,6 +9,7 @@
         "start": "node dist/index.js",
         "build": "tsc",
         "test": "vitest run",
+        "backup": "node scripts/backup-db.js",
         "migrate": "node migrate.js",
         "start2": "cmd /c \"set ENABLE_V3=true&&tsx watch src/index.ts\""
     },
