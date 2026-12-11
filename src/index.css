@@ -31,6 +31,26 @@
     --ck-gradient-brand: linear-gradient(90deg, #0b5cdc 0%, #4f8dff 45%, #ffd400 100%);
     --ck-skew: -8deg;
 
+    /* Rediseño 2027 "toques en blanco" */
+    --ck-blue: #1566f0;
+    --ck-yellow: #ffcc00;
+    --ck-white: #ffffff;
+    --ck-tricolor: linear-gradient(90deg, var(--ck-white) 0 33.3%, var(--ck-blue) 33.3% 66.6%, var(--ck-yellow) 66.6% 100%);
+    --ck-tricolor-vertical: linear-gradient(180deg, var(--ck-white) 0 33.3%, var(--ck-blue) 33.3% 66.6%, var(--ck-yellow) 66.6% 100%);
+    --ck-medal-gold: #ffcc00;
+    --ck-medal-silver: #c9d3e3;
+    --ck-medal-bronze: #f08a1c;
+    --ck-white-07: rgba(255, 255, 255, 0.07);
+    --ck-white-10: rgba(255, 255, 255, 0.10);
+    --ck-white-22: rgba(255, 255, 255, 0.22);
+    --ck-white-45: rgba(255, 255, 255, 0.45);
+    --ck-card-bg: #0c111c;
+    --ck-card-gradient: linear-gradient(135deg, #131c33 0%, #0b1222 100%);
+    --ck-header-bg: #070b14;
+    --ck-radius-card: 12px;
+    --ck-radius-row: 16px;
+    --ck-blue-glow: 0 0 14px rgba(21, 102, 240, 0.75);
+
     /* Safe Area Insets with fallbacks */
     --sab: env(safe-area-inset-bottom, 0px);
     --sal: env(safe-area-inset-left, 0px);
