@@ -76,7 +76,8 @@ const Navbar = () => {
     const navItems = [
         {
             to: "/clasificacion",
-            label: "🏆 Clasificación Pilotos",
+            label: "Clasificación Pilotos",
+            icon: "fa-trophy",
             subItems: [
                 ...(isSeason2027Enabled ? [{ to: "/clasificacion?season=2027", label: "Temporada 2027" }] : []),
                 { to: "/clasificacion?season=2026", label: "Temporada 2026" },
@@ -85,7 +86,8 @@ const Navbar = () => {
         },
         {
             to: "/teams",
-            label: "🏆 Clasificación Equipos",
+            label: "Clasificación Equipos",
+            icon: "fa-people-group",
             feature: "teams",
             subItems: [
                 ...(isSeason2027Enabled ? [{ to: "/teams?season=2027", label: "Temporada 2027" }] : []),
@@ -95,11 +97,11 @@ const Navbar = () => {
         },
         //{ to: "/news", label: "📰 Noticias" },
         // { to: "/inscripcion", label: "📝 Preinscripción", feature: "inscripcion" },
-        { to: "/votar", label: "🗳️ Piloto del día" },
-        { to: "/races", label: "🏎️ Calendario Carreras", feature: "races" },
-        { to: "/sorteo-resumen", label: "🏁 Resumen Sorteo" },
-        { to: "https://drive.google.com/file/d/1dsxBpYSdYimvLtnnlaab-4KDTN9g1-z5/view?usp=sharing", label: "📃 Reglamento", external: true },
-        { to: "/install", label: "📱 Instalar App", hidden: isInstalled, className: "flash-animation" },
+        { to: "/votar", label: "Piloto del día", icon: "fa-thumbs-up" },
+        { to: "/races", label: "Calendario Carreras", icon: "fa-calendar-days", feature: "races" },
+        { to: "/sorteo-resumen", label: "Resumen Sorteo", icon: "fa-flag-checkered" },
+        { to: "https://drive.google.com/file/d/1dsxBpYSdYimvLtnnlaab-4KDTN9g1-z5/view?usp=sharing", label: "Reglamento", icon: "fa-book", external: true },
+        { to: "/install", label: "Instalar App", icon: "fa-mobile-screen", hidden: isInstalled, className: "flash-animation" },
     ];
 
     const toggleSubmenu = (index) => {
@@ -119,7 +121,7 @@ const Navbar = () => {
                             onClick={isMobile ? () => toggleSubmenu(index) : undefined}
                             style={{ cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
                         >
-                            {item.label}
+                            <span className="nav-label">{item.icon && <i className={`fa-solid ${item.icon} nav-icon`} aria-hidden="true"></i>}{item.label}</span>
                             {isMobile && <i className={`fa-solid fa-chevron-${openSubmenu === index ? 'up' : 'down'}`} style={{ fontSize: '0.8em' }}></i>}
                         </div>
                         <div
@@ -148,7 +150,7 @@ const Navbar = () => {
                         className={isMobile ? "nav-link disabled-link" : "nav-link-desktop disabled-link"}
                         style={{ opacity: 0.5, cursor: 'not-allowed' }}
                     >
-                        {item.label}
+                        <span className="nav-label">{item.icon && <i className={`fa-solid ${item.icon} nav-icon`} aria-hidden="true"></i>}{item.label}</span>
                     </div>
                 );
             }
@@ -162,7 +164,7 @@ const Navbar = () => {
                         rel="noopener noreferrer"
                         className={isMobile ? "nav-link" : "nav-link-desktop"}
                     >
-                        {item.label}
+                        <span className="nav-label">{item.icon && <i className={`fa-solid ${item.icon} nav-icon`} aria-hidden="true"></i>}{item.label}</span>
                     </a>
                 );
             }
@@ -173,7 +175,7 @@ const Navbar = () => {
                     to={item.to}
                     className={(isMobile ? "nav-link" : "nav-link-desktop") + (item.className ? ` ${item.className}` : "")}
                 >
-                    {item.label}
+                    <span className="nav-label">{item.icon && <i className={`fa-solid ${item.icon} nav-icon`} aria-hidden="true"></i>}{item.label}</span>
                     {item.to === "/news" && config?.hasNewNews && (
                         isMobile ? (
                             <i className="fa-solid fa-circle-exclamation pulse-animation" style={{ color: 'var(--danger)', marginLeft: '10px' }}></i>
@@ -275,11 +277,11 @@ const Navbar = () => {
                 <div style={{ height: '5px', backgroundColor: 'var(--card-bg)' }}></div>
 
                 <Link to="/configuracion" className="nav-link" onClick={closeMenu} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span><i className="fa-solid fa-gear"></i> &nbsp;Configuración</span>
+                    <span><i className="fa-solid fa-gear nav-icon"></i>Configuración</span>
                     {config?.hasUpdate && <i className="fa-solid fa-circle-exclamation pulse-animation" style={{ color: 'var(--danger)', fontSize: '1.2em' }}></i>}
                 </Link>
 
-                {(!user && isEnabled('login')) && <Link to="/login" className="nav-link"><i className="fa-solid fa-right-to-bracket"></i> Iniciar Sesión</Link>}
+                {(!user && isEnabled('login')) && <Link to="/login" className="nav-link"><i className="fa-solid fa-right-to-bracket nav-icon"></i>Iniciar Sesión</Link>}
 
                 {user && (
                     <Link
@@ -291,7 +293,7 @@ const Navbar = () => {
                         }}
                         style={{ background: 'none', border: 'none', textAlign: 'left', width: '100%', cursor: 'pointer', fontSize: 'inherit', fontFamily: 'inherit', color: 'inherit' }}
                     >
-                        <i className="fa-solid fa-right-from-bracket"></i> &nbsp;Cerrar Sesión
+                        <i className="fa-solid fa-right-from-bracket nav-icon"></i>Cerrar Sesión
                     </Link>
                 )}
 

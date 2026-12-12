@@ -502,6 +502,36 @@ h2 {
     color: var(--color-accent);
 }
 
+.nav-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.nav-icon {
+    color: #ffffff;
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.nav-link-desktop .nav-label {
+    gap: 8px;
+}
+
+.nav-link-desktop .nav-icon {
+    width: auto;
+}
+
+.nav-link .nav-icon + * {
+    margin-left: 0;
+}
+
+.nav-link > .nav-icon,
+.nav-link > span:not(.nav-label) > .nav-icon {
+    margin-right: 12px;
+}
+
 .nav-sub-menu-mobile {
     background-color: rgba(0, 0, 0, 0.2);
     border-left: 3px solid var(--color-accent);
