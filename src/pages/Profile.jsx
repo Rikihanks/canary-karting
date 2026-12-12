@@ -158,36 +158,36 @@ const Profile = () => {
                                 <i className="fa-solid fa-flag-checkered event-icon"></i>
                                 <span className="race-name">
                                     {event.race}
-                                    {event.investigating == 1 && <small title="Bajo Investigación"> ⚠️</small>}
-                                    {event.sancion == 1 && <small title="Sanción"> 🟥</small>}
-                                    {event.amonestacion == 1 && <small title="Amonestación"> 🟨</small>}
+                                    {event.investigating == 1 && <span className="ev-flag ev-flag-inv" title="Bajo investigación"></span>}
+                                    {event.sancion == 1 && <span className="ev-flag ev-flag-red" title="Sanción"></span>}
+                                    {event.amonestacion == 1 && <span className="ev-flag ev-flag-yellow" title="Amonestación"></span>}
                                 </span>
                             </div>
                             <span className="race-date">{event.date}</span>
                         </div>
                         <div className="event-stats-grid">
-                            <div className="stat-box">
+                            <div className="stat-box sb-pos">
                                 <i className="fa-solid fa-trophy stat-icon"></i>
                                 <div className="stat-content">
                                     <span className="stat-label">Posición</span>
                                     <span className="stat-value">P{event.position}</span>
                                 </div>
                             </div>
-                            <div className="stat-box">
+                            <div className="stat-box sb-salida">
                                 <i className="fa-solid fa-gauge-high stat-icon"></i>
                                 <div className="stat-content">
                                     <span className="stat-label">Salida</span>
                                     <span className="stat-value">P{event.pole_pos}</span>
                                 </div>
                             </div>
-                            <div className="stat-box">
+                            <div className="stat-box sb-cond">
                                 <i className="fa-solid fa-cloud-sun stat-icon"></i>
                                 <div className="stat-content">
                                     <span className="stat-label">Condición</span>
                                     <span className="stat-value">{event.condition}</span>
                                 </div>
                             </div>
-                            <div className="stat-box points-box">
+                            <div className="stat-box points-box sb-pts">
                                 <i className="fa-solid fa-star stat-icon"></i>
                                 <div className="stat-content">
                                     <span className="stat-label">Puntos</span>
@@ -196,7 +196,7 @@ const Profile = () => {
                             </div>
                             {
                                 event.replaces && (
-                                    <div className="stat-box" style={{ gridColumn: 'span 2' }}>
+                                    <div className="stat-box sb-sust" style={{ gridColumn: 'span 2' }}>
                                         <i className="fa-solid fa-gauge-high stat-icon"></i>
                                         <div className="stat-content">
                                             <span className="stat-label">Sustituye a</span>
@@ -236,26 +236,25 @@ const Profile = () => {
                             </div>
                             {isBestOverall && (
                                 <div className="best-lap-badge">
-                                    <i className="fa-solid fa-crown"></i> MEJOR HISTÓRICA
+                                    <i className="fa-solid fa-crown"></i> MEJOR VUELTA
                                 </div>
                             )}
-                            <br />
                             <div className="lap-time-display">
                                 <i className="fa-solid fa-stopwatch lap-icon"></i>
-                                <span className="lap-time" style={{ color: isBestOverall ? '#a855f7' : '#10b981' }}>
+                                <span className={`lap-time ${isBestOverall ? 'lap-time-best' : ''}`}>
                                     {event.fastest_lap}
                                 </span>
                             </div>
 
                             <div className="event-stats-grid">
-                                <div className="stat-box">
+                                <div className="stat-box sb-pos">
                                     <i className="fa-solid fa-trophy stat-icon"></i>
                                     <div className="stat-content">
                                         <span className="stat-label">Posición</span>
                                         <span className="stat-value">P{event.position}</span>
                                     </div>
                                 </div>
-                                <div className="stat-box">
+                                <div className="stat-box sb-cond">
                                     <i className="fa-solid fa-cloud-sun stat-icon"></i>
                                     <div className="stat-content">
                                         <span className="stat-label">Condición</span>
@@ -488,7 +487,8 @@ const Profile = () => {
                 {modalOpen && (
                     <div className="modal" style={{ display: 'flex' }} onClick={(e) => { if (e.target.className === 'modal') setModalOpen(false); }}>
                         <div className="modal-content">
-                            <span className="close-button" onClick={() => setModalOpen(false)}>&times;</span>
+                            <div className="modal-tricolor" aria-hidden="true"></div>
+                            <button type="button" className="close-button" aria-label="Cerrar" onClick={() => setModalOpen(false)}><i className="fa-solid fa-xmark"></i></button>
                             <h3 id="modal-title">{modalTitle}</h3>
                             <div id="modal-body-content">
                                 {modalContent}
@@ -881,17 +881,14 @@ const Profile = () => {
                         color: #fff;
                     }
 
-                    /* Modal Styles */
+                    /* Modal Styles (rediseño 2027) */
                     .modal {
                         position: fixed;
                         z-index: 1000;
-                        left: 0;
-                        top: 0;
-                        width: 100%;
-                        height: 100%;
+                        inset: 0;
                         overflow: hidden;
-                        background-color: rgba(0,0,0,0.85);
-                        backdrop-filter: blur(8px);
+                        background-color: rgba(0, 0, 0, 0.8);
+                        backdrop-filter: blur(6px);
                         display: flex;
                         align-items: center;
                         justify-content: center;
@@ -900,77 +897,78 @@ const Profile = () => {
                     }
 
                     .modal-content {
-                        background: var(--ck-card-bg);
-                        padding: 2rem;
+                        background: #05070d;
+                        padding: 22px 18px 18px;
                         border: 1px solid var(--ck-white-10);
                         border-radius: 16px;
                         width: 100%;
-                        max-width: 650px;
+                        max-width: 560px;
                         max-height: 85vh;
                         overflow-y: auto;
                         -webkit-overflow-scrolling: touch;
                         overscroll-behavior-y: contain;
                         box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
                         position: relative;
-                        animation: modalSlideIn 0.3s ease-out;
+                        animation: modalSlideIn 0.25s ease-out;
+                    }
+
+                    .modal-tricolor {
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        right: 0;
+                        height: 3px;
+                        background: var(--ck-tricolor);
                     }
 
                     @keyframes modalSlideIn {
-                        from { opacity: 0; transform: scale(0.95) translateY(-20px); }
-                        to { opacity: 1; transform: scale(1) translateY(0); }
+                        from { opacity: 0; transform: translateY(12px); }
+                        to { opacity: 1; transform: translateY(0); }
                     }
 
                     .close-button {
-                        color: #94a3b8;
+                        all: unset;
                         position: absolute;
-                        top: 1.5rem;
-                        right: 1.5rem;
-                        font-size: 2rem;
-                        font-weight: bold;
-                        cursor: pointer;
-                        transition: all 0.2s;
-                        width: 36px;
-                        height: 36px;
+                        top: 14px;
+                        right: 14px;
+                        width: 34px;
+                        height: 34px;
                         display: flex;
                         align-items: center;
                         justify-content: center;
-                        border-radius: 8px;
-                        background: rgba(255, 255, 255, 0.03);
+                        border-radius: 50%;
+                        border: 1px solid var(--ck-white-10);
+                        background: var(--ck-card-bg);
+                        color: rgba(255, 255, 255, 0.8);
+                        font-size: 15px;
+                        cursor: pointer;
                         z-index: 10;
                     }
 
-                    @media (hover: hover) {
-                        .close-button:hover {
-                            color: var(--accent);
-                            background: rgba(11,92,220, 0.1);
-                            transform: rotate(90deg);
-                        }
-                    }
+                    .close-button:active { transform: scale(0.95); }
 
                     #modal-title {
+                        margin: 0 0 16px;
+                        padding-right: 44px;
                         font-family: 'Russo One', sans-serif;
-                        color: var(--accent);
-                        margin-bottom: 1.5rem;
-                        font-size: 1.6rem;
-                        padding-right: 40px;
+                        font-size: 1.25rem;
+                        color: #fff;
                         text-transform: uppercase;
                         letter-spacing: 1px;
                     }
 
-                    /* Event Grid and Cards */
                     .events-grid {
                         display: grid;
-                        gap: 1.25rem;
+                        gap: 10px;
                     }
 
                     .event-card {
-                        background: linear-gradient(135deg, rgba(14,21,36, 0.8), rgba(5,7,13, 0.9));
-                        border-radius: 20px;
-                        padding: 1.5rem;
-                        border: 1px solid rgba(255, 255, 255, 0.1);
-                        transition: all 0.3s ease;
                         position: relative;
                         overflow: hidden;
+                        background: var(--ck-card-gradient);
+                        border: 1px solid var(--ck-white-10);
+                        border-radius: 16px;
+                        padding: 14px;
                     }
 
                     .event-card::before {
@@ -978,175 +976,166 @@ const Profile = () => {
                         position: absolute;
                         top: 0;
                         left: 0;
-                        right: 0;
-                        height: 3px;
-                        background: linear-gradient(90deg, var(--accent), #a855f7);
+                        width: 55%;
+                        height: 2px;
+                        background: linear-gradient(90deg, var(--ck-white-45), transparent);
                     }
 
-                    @media (hover: hover) {
-                        .event-card:hover {
-                            transform: translateY(-4px);
-                            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
-                            border-color: rgba(11,92,220, 0.3);
-                        }
-                    }
-
-                    .best-lap-card {
-                        border-color: #a855f7;
-                        background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(5,7,13, 0.9));
-                    }
-
-                    .best-lap-card::before {
-                        background: linear-gradient(90deg, #a855f7, #d946ef);
-                    }
+                    .best-lap-card { border-color: rgba(167, 139, 250, 0.6); box-shadow: 0 0 18px rgba(167, 139, 250, 0.18); }
+                    .best-lap-card::before { background: linear-gradient(90deg, #a78bfa, transparent); }
 
                     .best-lap-badge {
-                        margin: 0 auto 0.5rem auto;
-                        width: fit-content;
-                        background: linear-gradient(135deg, #a855f7, #d946ef);
-                        color: white;
-                        padding: 4px 12px;
-                        border-radius: 20px;
-                        font-size: 0.7rem;
-                        font-weight: 700;
-                        display: flex;
+                        display: inline-flex;
                         align-items: center;
-                        justify-content: center;
-                        gap: 4px;
-                        box-shadow: 0 2px 8px rgba(168, 85, 247, 0.4);
+                        gap: 6px;
+                        margin: 0 0 10px;
+                        padding: 3px 10px;
+                        border-radius: 999px;
+                        border: 1px solid #a78bfa;
+                        color: #a78bfa;
+                        font-size: 10.5px;
+                        font-weight: 600;
+                        letter-spacing: 0.8px;
                     }
 
                     .event-card-header {
                         display: flex;
                         justify-content: space-between;
-                        align-items: flex-start;
-                        margin-bottom: 1.25rem;
+                        align-items: center;
                         gap: 10px;
+                        margin-bottom: 12px;
                     }
 
                     .event-race-info {
                         display: flex;
                         align-items: center;
-                        gap: 10px;
+                        gap: 8px;
                         flex: 1;
+                        min-width: 0;
                     }
 
-                    .event-icon {
-                        color: var(--accent);
-                        font-size: 1.1rem;
-                    }
+                    .event-icon { color: rgba(255, 255, 255, 0.55); font-size: 13px; }
 
                     .race-name {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 6px;
                         font-weight: 700;
-                        font-size: 1.05rem;
-                        color: var(--text-main);
+                        font-size: 15px;
+                        color: #fff;
                     }
 
                     .race-date {
-                        color: #94a3b8;
-                        font-size: 0.85rem;
+                        flex-shrink: 0;
+                        padding: 3px 9px;
+                        border-radius: 999px;
+                        border: 1px solid var(--ck-white-10);
+                        background: rgba(5, 7, 13, 0.55);
+                        color: rgba(255, 255, 255, 0.7);
+                        font-size: 11px;
+                        font-weight: 600;
                         white-space: nowrap;
                     }
+
+                    .ev-flag { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
+                    .ev-flag-inv { background: #fb923c; border-radius: 50%; }
+                    .ev-flag-red { background: #f87171; }
+                    .ev-flag-yellow { background: #facc15; }
 
                     .lap-time-display {
                         display: flex;
                         align-items: center;
-                        justify-content: center;
-                        gap: 12px;
-                        padding: 1.25rem;
-                        background: rgba(0, 0, 0, 0.3);
-                        border-radius: 16px;
-                        margin-bottom: 1rem;
+                        gap: 10px;
+                        padding: 12px 14px;
+                        margin-bottom: 10px;
+                        border-radius: var(--ck-radius-card);
+                        background: var(--ck-card-bg);
+                        border: 1px solid var(--ck-white-07);
                     }
 
-                    .lap-icon {
-                        font-size: 1.5rem;
-                        color: var(--accent);
-                    }
+                    .lap-icon { color: #fb923c; font-size: 16px; }
 
                     .lap-time {
                         font-family: 'Russo One', sans-serif;
-                        font-size: 1.8rem;
-                        font-weight: 700;
+                        font-size: 26px;
+                        line-height: 1;
+                        color: #fff;
                     }
+
+                    .lap-time-best { color: #a78bfa; }
+                    .best-lap-card .lap-icon { color: #a78bfa; }
 
                     .event-stats-grid {
                         display: grid;
-                        grid-template-columns: repeat(2, 1fr);
-                        gap: 0.75rem;
+                        grid-template-columns: repeat(2, minmax(0, 1fr));
+                        gap: 8px;
                     }
 
                     .stat-box {
-                        background: rgba(255, 255, 255, 0.04);
-                        border-radius: 12px;
-                        padding: 0.85rem;
                         display: flex;
                         align-items: center;
                         gap: 10px;
-                        border: 1px solid rgba(255, 255, 255, 0.06);
-                        transition: all 0.2s;
-                    }
-
-                    @media (hover: hover) {
-                        .stat-box:hover {
-                            background: rgba(255, 255, 255, 0.08);
-                            border-color: rgba(255, 255, 255, 0.12);
-                        }
-                    }
-
-                    .stat-box.points-box {
-                        background: linear-gradient(135deg, rgba(11,92,220, 0.1), rgba(168, 85, 247, 0.1));
-                        border-color: rgba(11,92,220, 0.3);
+                        padding: 10px 12px;
+                        border-radius: var(--ck-radius-card);
+                        background: var(--ck-card-bg);
+                        border: 1px solid var(--ck-white-07);
                     }
 
                     .stat-icon {
-                        color: var(--accent);
-                        font-size: 1.1rem;
-                        width: 24px;
+                        width: 16px;
                         text-align: center;
+                        font-size: 13px;
+                        color: rgba(255, 255, 255, 0.55);
+                        flex-shrink: 0;
                     }
+
+                    .sb-pos .stat-icon { color: var(--ck-yellow); }
+                    .sb-salida .stat-icon { color: #a78bfa; }
+                    .sb-cond .stat-icon { color: var(--ck-blue); }
+                    .sb-pts .stat-icon { color: var(--ck-yellow); }
+                    .sb-sust .stat-icon { color: rgba(255, 255, 255, 0.7); }
 
                     .stat-content {
                         display: flex;
                         flex-direction: column;
-                        gap: 2px;
+                        gap: 4px;
                         flex: 1;
+                        min-width: 0;
                     }
 
                     .stat-label {
-                        font-size: 0.7rem;
-                        color: #94a3b8;
-                        text-transform: uppercase;
+                        font-size: 10.5px;
                         font-weight: 600;
-                        letter-spacing: 0.5px;
+                        letter-spacing: 0.8px;
+                        text-transform: uppercase;
+                        color: rgba(255, 255, 255, 0.6);
                     }
 
                     .stat-value {
                         font-family: 'Russo One', sans-serif;
-                        font-size: 1.1rem;
-                        color: var(--text-main);
+                        font-size: 18px;
                         line-height: 1;
+                        color: #fff;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
                     }
+
+                    .sb-pts .stat-value { color: var(--ck-yellow); }
 
                     .event-detail-empty {
                         text-align: center;
-                        padding: 3rem 2rem;
-                        color: #64748b;
-                        font-style: italic;
-                        font-size: 1rem;
+                        padding: 32px 16px;
+                        color: rgba(255, 255, 255, 0.55);
+                        font-size: 14px;
+                        border: 1px dashed var(--ck-white-10);
+                        border-radius: var(--ck-radius-card);
                     }
 
                     @media (max-width: 600px) {
-                        .modal { padding: 60px 15px 15px 15px; }
-                        .modal-content { 
-                            width: 100%; 
-                            max-height: calc(100vh - 90px); 
-                            padding: 1.5rem; 
-                        }
-                        #modal-title { font-size: 1.3rem; }
-                        .event-card { padding: 1.25rem; }
-                        .race-name { font-size: 0.95rem; }
-                        .lap-time { font-size: 1.5rem; }
+                        .modal { padding: 60px 12px 12px; }
+                        .modal-content { max-height: calc(100vh - 80px); }
+                        .race-name { font-size: 14px; }
                     }
                 `}</style>
             </div>
