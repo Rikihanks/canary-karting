@@ -161,10 +161,12 @@ input:checked+.slider:before {
     margin-top: 10px;
 }
 
-.update-btn {
+.btn-primary-settings.update-btn {
     margin-top: 10px;
     width: 100%;
     margin-bottom: 10px;
+    clip-path: none;
+    border-radius: 10px;
 }
 
 .instructions-card {
