@@ -440,7 +440,7 @@ h2 {
     width: 300px;
     /* Wider for tablets */
     max-width: 85vw;
-    background-color: #05070d;
+    background: linear-gradient(180deg, #1a2744 0%, #131d35 55%, #0f182c 100%);
     z-index: 9999;
     display: flex;
     flex-direction: column;
@@ -461,7 +461,7 @@ h2 {
     align-items: center;
     padding: 35px 20px;
     margin-bottom: 10px;
-    background-color: var(--color-dark);
+    background-color: rgba(0, 0, 0, 0.28);
 }
 
 .menu-header-centered {
@@ -497,7 +497,7 @@ h2 {
 }
 
 .nav-link:hover {
-    background-color: #16233d;
+    background-color: rgba(255, 255, 255, 0.06);
     color: var(--color-accent);
 }
 
@@ -575,7 +575,7 @@ h2 {
 }
 
 .nav-sub-menu-mobile {
-    background-color: rgba(0, 0, 0, 0.2);
+    background-color: rgba(0, 0, 0, 0.18);
     border-left: 3px solid var(--color-accent);
     margin-left: 10px;
     margin-top: -1px;
