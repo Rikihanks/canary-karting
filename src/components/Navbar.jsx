@@ -267,7 +267,7 @@ const Navbar = () => {
                     {user && userPhoto ? (
                         <img src={userPhoto} alt={user.nombre} className="app-icon" style={{ width: '100px', height: '65px', borderRadius: '12px', objectFit: 'cover', objectPosition: 'top', border: 'none' }} />
                     ) : (
-                        <img src={`${import.meta.env.BASE_URL}icons/new-logo.jpeg`} alt="Canary Karting" className="app-icon ck-menu-logo" style={{ width: '130px', height: 'auto', objectFit: 'contain', mixBlendMode: 'screen' }} />
+                        <img src={`${import.meta.env.BASE_URL}icons/new-logo.jpeg`} alt="Canary Karting" className="app-icon ck-menu-logo" style={{ width: '170px', height: 'auto', objectFit: 'contain', mixBlendMode: 'screen' }} />
                     )}
                     {user &&
                         <Link key={user.nombre}

@@ -483,6 +483,13 @@ h2 {
     margin-right: 0;
 }
 
+/* Logo más grande (170px) sin cambiar la altura de la cabecera: se compensa
+   con menos relleno vertical (el margen negro del logo no se ve por el blend). */
+.menu-header.menu-header-centered {
+    padding-top: 22px;
+    padding-bottom: 22px;
+}
+
 .app-icon {
     font-size: 1.8em;
     color: var(--color-secondary-accent);
