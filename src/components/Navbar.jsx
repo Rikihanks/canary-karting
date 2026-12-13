@@ -210,7 +210,7 @@ const Navbar = () => {
                         </span>
                     </button>
                     <div className="navbar-brand">
-                        <img src={`${import.meta.env.BASE_URL}icons/new-logo.jpeg`} alt="Canary Karting" className="navbar-logo" />
+                        <span className="navbar-logo-crop"><img src={`${import.meta.env.BASE_URL}icons/new-logo-nock.jpeg`} alt="Canary Karting" className="navbar-logo" /></span>
                         <span className="navbar-title">
                             Canary Karting
                         </span>
