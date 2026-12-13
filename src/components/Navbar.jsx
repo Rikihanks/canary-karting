@@ -48,9 +48,11 @@ const Navbar = () => {
     };
 
     // Close menu when route changes
-    useEffect(() => {
-        closeMenu();
-    }, [location]);
+    const [prevLocation, setPrevLocation] = useState(location);
+    if (location !== prevLocation) {
+        setPrevLocation(location);
+        setIsMenuVisible(false);
+    }
 
     // Close menu when clicking outside
     useEffect(() => {
@@ -71,6 +73,8 @@ const Navbar = () => {
 
     // Helper to safely check config (defaults to true if config is loading/undefined, or handle loading state differently)
     const isEnabled = (key) => config && config[key] !== false;
+
+    const isActivePath = (to) => location.pathname === to || (to === '/clasificacion' && location.pathname === '/');
 
     // Define navigation items
     const navItems = [
@@ -117,7 +121,7 @@ const Navbar = () => {
                 return (
                     <div key={index} className="nav-item-container">
                         <div
-                            className={isMobile ? "nav-link" : "nav-link-desktop"}
+                            className={isMobile ? `nav-link${isActivePath(item.to) ? ' is-active' : ''}` : "nav-link-desktop"}
                             onClick={isMobile ? () => toggleSubmenu(index) : undefined}
                             style={{ cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
                         >
@@ -173,7 +177,8 @@ const Navbar = () => {
                 <Link
                     key={index}
                     to={item.to}
-                    className={(isMobile ? "nav-link" : "nav-link-desktop") + (item.className ? ` ${item.className}` : "")}
+                    className={(isMobile ? `nav-link${isActivePath(item.to) ? ' is-active' : ''}` : "nav-link-desktop") + (item.className ? ` ${item.className}` : "")}
+                    aria-current={isMobile && isActivePath(item.to) ? 'page' : undefined}
                 >
                     <span className="nav-label">{item.icon && <i className={`fa-solid ${item.icon} nav-icon`} aria-hidden="true"></i>}{item.label}</span>
                     {item.to === "/news" && config?.hasNewNews && (
@@ -255,6 +260,7 @@ const Navbar = () => {
                 </div>
             </div>
 
+            <div className="menu-backdrop" data-visible={isMenuVisible} onClick={closeMenu} aria-hidden="true"></div>
             {/* Mobile Sidebar */}
             <div id="mobile-menu" className="navbar-menu" data-visible={isMenuVisible}>
                 <div className={`menu-header${user ? '' : ' menu-header-centered'}`}>
@@ -274,27 +280,29 @@ const Navbar = () => {
 
                 {renderNavLinks(true)}
 
-                <div style={{ height: '5px', backgroundColor: 'var(--card-bg)' }}></div>
-
                 <Link to="/configuracion" className="nav-link" onClick={closeMenu} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span><i className="fa-solid fa-gear nav-icon"></i>Configuración</span>
                     {config?.hasUpdate && <i className="fa-solid fa-circle-exclamation pulse-animation" style={{ color: 'var(--danger)', fontSize: '1.2em' }}></i>}
                 </Link>
 
-                {(!user && isEnabled('login')) && <Link to="/login" className="nav-link"><i className="fa-solid fa-right-to-bracket nav-icon"></i>Iniciar Sesión</Link>}
+                {((!user && isEnabled('login')) || user) && (
+                    <div className="menu-footer">
+                        {(!user && isEnabled('login')) && <Link to="/login" className="nav-link"><i className="fa-solid fa-right-to-bracket nav-icon"></i>Iniciar Sesión</Link>}
 
-                {user && (
-                    <Link
-                        className="nav-link"
-                        onClick={() => {
-                            logout();
-                            closeMenu();
-                            navigate('/');
-                        }}
-                        style={{ background: 'none', border: 'none', textAlign: 'left', width: '100%', cursor: 'pointer', fontSize: 'inherit', fontFamily: 'inherit', color: 'inherit' }}
-                    >
-                        <i className="fa-solid fa-right-from-bracket nav-icon"></i>Cerrar Sesión
-                    </Link>
+                        {user && (
+                            <Link
+                                className="nav-link"
+                                onClick={() => {
+                                    logout();
+                                    closeMenu();
+                                    navigate('/');
+                                }}
+                                style={{ background: 'none', border: 'none', textAlign: 'left', width: '100%', cursor: 'pointer', fontSize: 'inherit', fontFamily: 'inherit', color: 'inherit' }}
+                            >
+                                <i className="fa-solid fa-right-from-bracket nav-icon"></i>Cerrar Sesión
+                            </Link>
+                        )}
+                    </div>
                 )}
 
             </div>
