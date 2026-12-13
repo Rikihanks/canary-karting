@@ -1,15 +1,11 @@
 import { Router, Request, Response } from 'express';
 import db from '../db.js';
-import { config } from '../config.js';
+import { requireV3 } from '../middleware/requireV3.js';
 import type { ApiResponse, ColumnInfo } from '../types.js';
 
 const router = Router();
 
-router.post('/api/v3/manage/:table', (req: Request, res: Response) => {
-    if (!config.enableV3) {
-        return res.status(503).json({ success: false, error: 'V3 API is currently disabled' } satisfies ApiResponse);
-    }
-
+router.post('/api/v3/manage/:table', requireV3, (req: Request, res: Response) => {
     const { table } = req.params;
     const { action, ...payload } = req.body as Record<string, unknown>;
 

@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import db from '../db.js';
-import { config } from '../config.js';
+import { requireV3 } from '../middleware/requireV3.js';
 import type { ApiResponse } from '../types.js';
 
 const router = Router();
@@ -217,11 +217,7 @@ router.get('/api/v3/jornada', (req: Request, res: Response) => {
     }
 });
 
-router.put('/api/v3/jornada', (req: Request, res: Response) => {
-    if (!config.enableV3) {
-        return res.status(503).json({ success: false, error: 'V3 API is currently disabled' } satisfies ApiResponse);
-    }
-
+router.put('/api/v3/jornada', requireV3, (req: Request, res: Response) => {
     const body = req.body as JornadaPayload;
     const validationError = validatePayload(body);
     if (validationError) {
@@ -310,11 +306,7 @@ router.put('/api/v3/jornada', (req: Request, res: Response) => {
     }
 });
 
-router.delete('/api/v3/jornada/:id', (req: Request, res: Response) => {
-    if (!config.enableV3) {
-        return res.status(503).json({ success: false, error: 'V3 API is currently disabled' } satisfies ApiResponse);
-    }
-
+router.delete('/api/v3/jornada/:id', requireV3, (req: Request, res: Response) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id)) {
         return res.status(400).json({ success: false, error: 'id inválido' } satisfies ApiResponse);

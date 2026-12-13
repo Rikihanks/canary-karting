@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import db from '../db.js';
-import { config } from '../config.js';
+import { requireV3 } from '../middleware/requireV3.js';
 import type { ApiResponse } from '../types.js';
 
 const router = Router();
@@ -116,11 +116,7 @@ function loadSorteo(id: number) {
     };
 }
 
-router.post('/api/v3/sorteo', (req: Request, res: Response) => {
-    if (!config.enableV3) {
-        return res.status(503).json({ success: false, error: 'V3 API is currently disabled' } satisfies ApiResponse);
-    }
-
+router.post('/api/v3/sorteo', requireV3, (req: Request, res: Response) => {
     const body = req.body as SorteoPayload;
     const validationError = validatePayload(body);
     if (validationError) {
