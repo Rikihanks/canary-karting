@@ -8,6 +8,7 @@ import manageRouter from './routes/manage.js';
 import schemaRouter from './routes/schema.js';
 import sorteoRouter from './routes/sorteo.js';
 import jornadaRouter from './routes/jornada.js';
+import meRouter from './routes/me.js';
 import { initBot } from './services/telegram.js';
 import { startRaceCheck } from './cron/raceCheck.js';
 
@@ -30,5 +31,6 @@ app.use(manageRouter);
 app.use(schemaRouter);
 app.use(sorteoRouter);
 app.use(jornadaRouter);
+app.use(meRouter);
 
 export default app;

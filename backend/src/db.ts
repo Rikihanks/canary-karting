@@ -16,6 +16,10 @@ export function initDatabase(): void {
         CREATE TABLE IF NOT EXISTS admins (
             email TEXT PRIMARY KEY COLLATE NOCASE
         );
+        CREATE TABLE IF NOT EXISTS pilot_accounts (
+            email TEXT PRIMARY KEY COLLATE NOCASE,
+            pilot_name TEXT NOT NULL
+        );
         CREATE TABLE IF NOT EXISTS pilots (
             name TEXT, team TEXT, photo TEXT, division INTEGER,
             season TEXT DEFAULT '2026', championship TEXT,
@@ -165,6 +169,11 @@ export function seedAdmins(emails: string[]): void {
 
 export function isAdminEmail(email: string): boolean {
     return !!db.prepare('SELECT 1 FROM admins WHERE email = ?').get(email.trim().toLowerCase());
+}
+
+export function getPilotNameByEmail(email: string): string | null {
+    const row = db.prepare('SELECT pilot_name FROM pilot_accounts WHERE email = ?').get(email.trim().toLowerCase()) as { pilot_name: string } | undefined;
+    return row?.pilot_name ?? null;
 }
 
 export default db;

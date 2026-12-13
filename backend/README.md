@@ -46,3 +46,12 @@ Variables en `backend/.env`:
 - `ADMIN_EMAILS`: emails de los administradores separados por comas. Se añaden a la tabla `admins` al arrancar.
 - `AUTH_DEV_BYPASS=true`: **solo en local**. Deja pasar sin iniciar sesión como admin. No lo actives nunca en el servidor.
 - `FIREBASE_PROJECT_ID`: opcional, por defecto `canary-karting`.
+
+### Vincular emails con pilotos
+
+La tabla `pilot_accounts` dice qué email de Google corresponde a cada piloto. Se rellena desde la hoja de Google (Nombre,Correo):
+
+    npm run import:pilot-accounts -- --dry-run   # solo muestra lo que importaría
+    npm run backup && npm run import:pilot-accounts
+
+Se puede volver a ejecutar: actualiza los existentes y añade los nuevos.

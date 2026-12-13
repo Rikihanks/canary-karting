@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import db, { initDatabase, seedAdmins, isAdminEmail } from './db.js';
+import db, { initDatabase, seedAdmins, isAdminEmail, getPilotNameByEmail } from './db.js';
 
 const columns = (table: string) =>
     (db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string; dflt_value: string | null }>);
@@ -32,5 +32,14 @@ describe('initDatabase', () => {
         expect(isAdminEmail('admin@example.com')).toBe(true);
         expect(isAdminEmail('ADMIN@EXAMPLE.COM')).toBe(true);
         expect(isAdminEmail('otro@x.com')).toBe(false);
+    });
+
+    it('getPilotNameByEmail es case-insensitive y null cuando no existe', () => {
+        initDatabase();
+        db.prepare('INSERT OR REPLACE INTO pilot_accounts (email, pilot_name) VALUES (?, ?)').run('Luis@Gmail.com', 'Luis Hidalgo');
+        expect(getPilotNameByEmail('luis@gmail.com')).toBe('Luis Hidalgo');
+        expect(getPilotNameByEmail('LUIS@GMAIL.COM')).toBe('Luis Hidalgo');
+        expect(getPilotNameByEmail('  luis@gmail.com  ')).toBe('Luis Hidalgo');
+        expect(getPilotNameByEmail('nadie@gmail.com')).toBeNull();
     });
 });

@@ -10,6 +10,7 @@
         "build": "tsc",
         "test": "vitest run",
         "backup": "node scripts/backup-db.js",
+        "import:pilot-accounts": "node scripts/import-pilot-accounts.js",
         "start2": "cmd /c \"set ENABLE_V3=true&&tsx watch src/index.ts\""
     },
     "dependencies": {
