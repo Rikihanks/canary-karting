@@ -3,113 +3,105 @@ import html2canvas from 'html2canvas';
 import { DEFAULT_PILOT_PHOTO } from '../services/data';
 import './DOTDStoryShare.css';
 
-const DOTDStoryShare = ({ winner, division, totalVotes, onShareComplete, onShareError, debug = false }) => {
-    const templateRef = useRef(null);
-    const [isGenerating, setIsGenerating] = useState(false);
+const LOGO_SRC = `${import.meta.env.BASE_URL}icons/new-logo.jpeg`;
+const CHECKER_COLS = 15;
+const CHECKER_CELLS = Array.from({ length: CHECKER_COLS * 2 }, (_, i) => {
+    const row = Math.floor(i / CHECKER_COLS);
+    const col = i % CHECKER_COLS;
+    return (row + col) % 2 === 0;
+});
+
+const waitForImages = (root) => Promise.all(
+    Array.from(root.querySelectorAll('img')).map(img => (
+        img.complete ? Promise.resolve() : new Promise(resolve => {
+            img.addEventListener('load', resolve, { once: true });
+            img.addEventListener('error', resolve, { once: true });
+        })
+    ))
+);
+
+const DOTDStoryShare = ({ winner, division, totalVotes, onClose }) => {
+    const captureRef = useRef(null);
+    const [file, setFile] = useState(null);
+    const [status, setStatus] = useState('generating'); // generating | ready | error
 
     useEffect(() => {
-        if (winner && !debug) {
-            shareToStory();
+        let cancelled = false;
+        const generate = async () => {
+            try {
+                await waitForImages(captureRef.current);
+                if (document.fonts?.ready) await document.fonts.ready;
+                await new Promise(r => setTimeout(r, 300));
+                const canvas = await html2canvas(captureRef.current, {
+                    useCORS: true,
+                    backgroundColor: '#04060b',
+                    scale: 1080 / 450,
+                    logging: false,
+                    onclone: (doc) => {
+                        const el = doc.querySelector('[data-dotd-capture="true"]');
+                        if (el) {
+                            el.style.position = 'relative';
+                            el.style.top = '0';
+                            el.style.left = '0';
+                        }
+                    }
+                });
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png', 1));
+                if (!blob) throw new Error('blob');
+                if (cancelled) return;
+                setFile(new File([blob], `ck-piloto-del-dia-${winner.driver.replace(/\s+/g, '-')}.png`, { type: 'image/png' }));
+                setStatus('ready');
+            } catch {
+                if (!cancelled) setStatus('error');
+            }
+        };
+        generate();
+        return () => { cancelled = true; };
+    }, [winner]);
+
+    const handleShare = async () => {
+        if (!file) return;
+        if (navigator.canShare?.({ files: [file] })) {
+            try {
+                await navigator.share({ files: [file], title: 'Piloto del día' });
+            } catch (err) {
+                if (err?.name !== 'AbortError') setStatus('error');
+            }
+            return;
         }
-    }, [winner, debug]);
-
-    const shareToStory = async () => {
-        if (!templateRef.current || isGenerating) return;
-
-        setIsGenerating(true);
-
-        try {
-            await new Promise(r => setTimeout(r, 800));
-
-            const canvas = await html2canvas(templateRef.current, {
-                useCORS: true,
-                backgroundColor: '#04060b',
-
-                scale: Math.max(3, window.devicePixelRatio),
-
-                logging: false,
-
-                onclone: (doc) => {
-                    // Quitar blur en captura
-                    const bg = doc.querySelector('.dotd-story-bg');
-                    if (bg) {
-                        bg.style.filter = 'none';
-                        bg.style.webkitFilter = 'none';
-                    }
-
-                    // Forzar tamaño exacto y circularidad perfecta
-                    const root = doc.querySelector('.dotd-story-template');
-                    if (root) {
-                        root.style.width = '450px';
-                        root.style.height = '800px';
-                    }
-
-                    const wrapper = doc.querySelector('.dotd-story-photo-wrapper');
-                    if (wrapper) {
-                        wrapper.style.width = '180px';
-                        wrapper.style.height = '180px';
-                        wrapper.style.display = 'block';
-                        wrapper.style.margin = '0 auto 20px';
-                    }
-
-                    const photo = doc.querySelector('.dotd-story-photo');
-                    if (photo) {
-                        photo.style.width = '164px'; // 180 - border(4*2) - padding(4*2) approximately
-                        photo.style.height = '164px';
-                        photo.style.borderRadius = '50%';
-                        photo.style.objectFit = 'cover';
-                    }
-                }
-            });
-
-            canvas.toBlob(async (blob) => {
-                if (!blob) throw new Error();
-
-                const file = new File(
-                    [blob],
-                    `ck-dotd-${winner.driver.replace(/\s+/g, '-')}.png`,
-                    { type: 'image/png' }
-                );
-
-                if (navigator.canShare?.({ files: [file] })) {
-                    await navigator.share({ files: [file] });
-                } else {
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = file.name;
-                    a.click();
-                    URL.revokeObjectURL(url);
-                }
-
-                onShareComplete?.();
-                setIsGenerating(false);
-
-            }, 'image/png', 1);
-
-        } catch {
-            onShareError?.('Error al generar imagen');
-            setIsGenerating(false);
-        }
+        const url = URL.createObjectURL(file);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = file.name;
+        a.click();
+        URL.revokeObjectURL(url);
     };
 
-    if (!winner) return null;
-
     const votePercentage = totalVotes > 0 ? ((winner.votes / totalVotes) * 100).toFixed(0) : 0;
+    const dateText = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' });
 
-    const renderTemplate = () => (
-        <div className={`dotd-story-template ${debug ? 'debug-visible' : ''}`} ref={templateRef}>
+    const renderTemplate = (isCapture) => (
+        <div
+            className={`dotd-story-template${isCapture ? ' is-capture' : ''}`}
+            ref={isCapture ? captureRef : undefined}
+            data-dotd-capture={isCapture ? 'true' : undefined}
+            aria-hidden={isCapture ? 'true' : undefined}
+        >
             <div className="dotd-story-bg-wrapper">
-                <img
-                    src={winner.photo || DEFAULT_PILOT_PHOTO}
-                    alt=""
-                    className="dotd-story-bg"
-                    crossOrigin="anonymous"
-                />
+                <img src={winner.photo || DEFAULT_PILOT_PHOTO} alt="" className="dotd-story-bg" crossOrigin="anonymous" />
                 <div className="dotd-story-overlay" />
             </div>
 
+            <div className="dotd-story-tricolor"><span /><span /><span /></div>
+            <div className="dotd-story-checker">
+                {CHECKER_CELLS.map((on, i) => <span key={i} className={on ? 'on' : ''} />)}
+            </div>
+
             <div className="dotd-story-content">
+                <div className="dotd-story-logo-chip">
+                    <img src={LOGO_SRC} alt="Canary Karting" className="dotd-story-logo" />
+                </div>
+
                 <div className="dotd-story-badge">
                     <i className="fa-solid fa-trophy"></i>
                     PILOTO DEL DÍA
@@ -117,19 +109,14 @@ const DOTDStoryShare = ({ winner, division, totalVotes, onShareComplete, onShare
 
                 <div className="dotd-story-image-card">
                     <div className="dotd-story-photo-wrapper">
-                        <img
-                            src={winner.photo || DEFAULT_PILOT_PHOTO}
-                            alt={winner.driver}
-                            className="dotd-story-photo"
-                            crossOrigin="anonymous"
-                        />
+                        <img src={winner.photo || DEFAULT_PILOT_PHOTO} alt={winner.driver} className="dotd-story-photo" crossOrigin="anonymous" />
                         <div className="dotd-story-crown-absolute">
                             <i className="fa-solid fa-crown"></i>
                         </div>
                     </div>
 
                     <div className="dotd-title-container">
-                        <h1 className="dotd-story-name">{winner.driver}</h1>
+                        <div className="dotd-story-name">{winner.driver}</div>
                         <div className="dotd-story-team">{winner.team || 'INDEPENDIENTE'}</div>
                     </div>
 
@@ -139,50 +126,48 @@ const DOTDStoryShare = ({ winner, division, totalVotes, onShareComplete, onShare
                             <span className="dotd-story-stat-lbl">DE LOS VOTOS</span>
                         </div>
                         <div className="dotd-story-stat-box">
-                            <span className="dotd-story-stat-val">{division}ª</span>
+                            <span className="dotd-story-stat-val is-white">{division}ª</span>
                             <span className="dotd-story-stat-lbl">DIVISIÓN</span>
                         </div>
                     </div>
                 </div>
 
                 <div className="dotd-story-footer">
-                    <div className="dotd-story-branding">Canary Karting</div>
-                    <div className="dotd-story-date">
-                        {new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' })}
-                    </div>
+                    <div className="dotd-story-date">{dateText}</div>
                 </div>
             </div>
+
+            <div className="dotd-story-tricolor is-bottom"><span /><span /><span /></div>
         </div>
     );
 
-    if (debug) {
-        return (
-            <div className="story-preview-overlay" onClick={onShareComplete}>
-                <div className="story-preview-modal" onClick={e => e.stopPropagation()}>
-                    <button className="preview-close-btn" onClick={onShareComplete}>
-                        <i className="fa-solid fa-xmark"></i>
-                    </button>
-                    <div className="story-preview-header">Vista Previa Driver of the Day</div>
-                    <div className="story-preview-container">
-                        {renderTemplate()}
-                    </div>
-                </div>
-            </div>
-        );
-    }
-
     return (
-        <>
-            {isGenerating && (
-                <div className="dotd-share-loading-overlay">
-                    <div className="dotd-share-loader">
-                        <i className="fa-solid fa-camera-retro fa-beat-fade"></i>
-                        <span>Preparando Story...</span>
+        <div className="dotd-share-modal" role="dialog" aria-modal="true" aria-label="Compartir piloto del día" onClick={onClose}>
+            <div className="dotd-share-panel" onClick={e => e.stopPropagation()}>
+                <div className="dotd-share-panel-tricolor" aria-hidden="true" />
+                <button type="button" className="dotd-share-close" aria-label="Cerrar" onClick={onClose}>
+                    <i className="fa-solid fa-xmark"></i>
+                </button>
+                <div className="dotd-share-heading">Compartir en Instagram</div>
+
+                <div className="dotd-share-preview">
+                    <div className="dotd-share-preview-inner">
+                        {renderTemplate(false)}
                     </div>
                 </div>
-            )}
-            {renderTemplate()}
-        </>
+
+                <button type="button" className="dotd-share-action" onClick={handleShare} disabled={!file}>
+                    {file
+                        ? <><i className="fa-brands fa-instagram"></i> Compartir</>
+                        : <><i className="fa-solid fa-spinner fa-spin"></i> Preparando imagen…</>}
+                </button>
+                {status === 'error' && (
+                    <p className="dotd-share-error">No se pudo preparar o compartir la imagen. Inténtalo de nuevo.</p>
+                )}
+                <p className="dotd-share-hint">En el móvil, elige Instagram y después «Historia».</p>
+            </div>
+            {renderTemplate(true)}
+        </div>
     );
 };
 

@@ -28,7 +28,6 @@ const VoteDriver = () => {
     const [hasAlreadyVoted, setHasAlreadyVoted] = useState(false);
     const [submittingDriver, setSubmittingDriver] = useState(null);
     const [sharingWinner, setSharingWinner] = useState(null);
-    const [isPreviewing, setIsPreviewing] = useState(false);
     const [recentRaceDrivers, setRecentRaceDrivers] = useState(null);
 
     const [revealedDivs, setRevealedDivs] = useState([]);
@@ -229,8 +228,6 @@ const VoteDriver = () => {
         e.stopPropagation();
         e.preventDefault();
         const driverInfo = filteredDrivers.find(d => d.name === winner.driver) || drivers.find(d => d.name === winner.driver);
-        console.log(driverInfo);
-
         setSharingWinner({
             ...winner,
             photo: driverInfo?.photo,
@@ -238,21 +235,6 @@ const VoteDriver = () => {
             division: divId,
             totalVotes
         });
-        setIsPreviewing(false);
-    };
-
-    const handlePreviewWinner = (e, winner, divId, totalVotes) => {
-        e.stopPropagation();
-        e.preventDefault();
-        const driverInfo = filteredDrivers.find(d => d.name === winner.driver) || drivers.find(d => d.name === winner.driver);
-        setSharingWinner({
-            ...winner,
-            photo: driverInfo?.photo,
-            team: driverInfo?.team,
-            division: divId,
-            totalVotes
-        });
-        setIsPreviewing(true);
     };
 
     let filteredDrivers = [];
@@ -429,14 +411,14 @@ const VoteDriver = () => {
                                                                                 </div>
 
                                                                                 <div className="winner-share-actions">
-                                                                                    {import.meta.env.DEV && (
-                                                                                        <button
-                                                                                            className="winner-preview-btn"
-                                                                                            onClick={(e) => handlePreviewWinner(e, winner, divId, totalVotes)}
-                                                                                        >
-                                                                                            <i className="fa-solid fa-eye"></i>
-                                                                                        </button>
-                                                                                    )}
+                                                                                    <button
+                                                                                        type="button"
+                                                                                        className="winner-share-btn"
+                                                                                        aria-label={`Compartir a ${winner.driver} en Instagram`}
+                                                                                        onClick={(e) => handleShareWinner(e, winner, divId, totalVotes)}
+                                                                                    >
+                                                                                        <i className="fa-brands fa-instagram"></i> Compartir
+                                                                                    </button>
                                                                                 </div>
                                                                             </div>
                                                                         </Link>
@@ -1232,7 +1214,7 @@ const VoteDriver = () => {
                     }
 
                     .winner-share-btn {
-                        background: #ffd400;
+                        background: #ffcc00;
                         color: #05070d;
                         border: none;
                         padding: 8px 16px;
@@ -1246,25 +1228,12 @@ const VoteDriver = () => {
                         transition: all 0.3s;
                         text-transform: uppercase;
                         letter-spacing: 0.5px;
+                        margin-top: 10px;
                     }
 
                     .winner-share-btn:active {
                         transform: scale(0.95);
-                        background: #e0b800;
-                    }
-
-                    .winner-preview-btn {
-                        background: rgba(255, 255, 255, 0.1);
-                        color: white;
-                        border: 1px solid rgba(255, 255, 255, 0.2);
-                        padding: 8px 12px;
-                        border-radius: 12px;
-                        cursor: pointer;
-                        transition: all 0.3s;
-                    }
-
-                    .winner-preview-btn:hover {
-                        background: rgba(255, 255, 255, 0.2);
+                        background: #e6b800;
                     }
 
                     .division-tag {
@@ -1455,21 +1424,15 @@ const VoteDriver = () => {
                     }
                 `}</style>
             </div>
-            <DOTDStoryShare
-                winner={sharingWinner}
-                division={sharingWinner?.division}
-                totalVotes={sharingWinner?.totalVotes}
-                debug={isPreviewing}
-                onShareComplete={() => {
-                    setSharingWinner(null);
-                    setIsPreviewing(false);
-                }}
-                onShareError={(msg) => {
-                    alert(msg);
-                    setSharingWinner(null);
-                    setIsPreviewing(false);
-                }}
-            />
+            {sharingWinner && (
+                <DOTDStoryShare
+                    key={`${sharingWinner.driver}-${sharingWinner.division}`}
+                    winner={sharingWinner}
+                    division={sharingWinner.division}
+                    totalVotes={sharingWinner.totalVotes}
+                    onClose={() => setSharingWinner(null)}
+                />
+            )}
         </PullToRefresh>
     );
 };
