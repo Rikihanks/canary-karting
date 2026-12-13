@@ -20,16 +20,58 @@ const waitForImages = (root) => Promise.all(
     ))
 );
 
+const loadImageAsDataUrl = (src) => new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+        try {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            canvas.getContext('2d').drawImage(img, 0, 0);
+            resolve(canvas.toDataURL('image/png'));
+        } catch {
+            resolve(null);
+        }
+    };
+    img.onerror = () => resolve(null);
+    img.src = src;
+});
+
+// Tries a normal CORS load first; if it fails (e.g. a non-CORS copy is cached), retries bypassing the cache.
+const getPhotoDataUrl = async (src) => {
+    const first = await loadImageAsDataUrl(src);
+    if (first) return first;
+    const sep = src.includes('?') ? '&' : '?';
+    return loadImageAsDataUrl(`${src}${sep}ck-share=${Date.now()}`);
+};
+
 const DOTDStoryShare = ({ winner, division, totalVotes, onClose }) => {
     const captureRef = useRef(null);
     const [file, setFile] = useState(null);
     const [status, setStatus] = useState('generating'); // generating | ready | error
+    const [photo, setPhoto] = useState({ dataUrl: null, done: false });
+
+    // Las fotos van como fondo (background-size: cover): html2canvas no soporta object-fit y las estiraba.
+    const photoUrl = winner.photo || DEFAULT_PILOT_PHOTO;
+    // Mientras se convierte la foto no se pinta; si la conversión falla, se usa la URL original.
+    const photoSrc = photo.dataUrl || (photo.done ? photoUrl : null);
 
     useEffect(() => {
+        let cancelled = false;
+        getPhotoDataUrl(photoUrl).then(dataUrl => {
+            if (!cancelled) setPhoto({ dataUrl, done: true });
+        });
+        return () => { cancelled = true; };
+    }, [photoUrl]);
+
+    useEffect(() => {
+        if (!photo.done) return undefined;
         let cancelled = false;
         const generate = async () => {
             try {
                 await waitForImages(captureRef.current);
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
                 if (document.fonts?.ready) await document.fonts.ready;
                 await new Promise(r => setTimeout(r, 300));
                 const canvas = await html2canvas(captureRef.current, {
@@ -61,7 +103,7 @@ const DOTDStoryShare = ({ winner, division, totalVotes, onClose }) => {
         };
         generate();
         return () => { cancelled = true; };
-    }, [winner]);
+    }, [winner, photo.done]);
 
     const handleShare = async () => {
         if (!file) return;
@@ -81,8 +123,6 @@ const DOTDStoryShare = ({ winner, division, totalVotes, onClose }) => {
         URL.revokeObjectURL(url);
     };
 
-    // Las fotos van como fondo (background-size: cover): html2canvas no soporta object-fit y las estiraba.
-    const photoUrl = winner.photo || DEFAULT_PILOT_PHOTO;
     const votePercentage = totalVotes > 0 ? ((winner.votes / totalVotes) * 100).toFixed(0) : 0;
     const dateText = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' });
 
@@ -94,7 +134,7 @@ const DOTDStoryShare = ({ winner, division, totalVotes, onClose }) => {
             aria-hidden={isCapture ? 'true' : undefined}
         >
             <div className="dotd-story-bg-wrapper">
-                <div className="dotd-story-bg" style={{ backgroundImage: `url("${photoUrl}")` }} />
+                <div className="dotd-story-bg" style={photoSrc ? { backgroundImage: `url("${photoSrc}")` } : undefined} />
                 <div className="dotd-story-overlay" />
             </div>
 
@@ -115,7 +155,7 @@ const DOTDStoryShare = ({ winner, division, totalVotes, onClose }) => {
 
                 <div className="dotd-story-image-card">
                     <div className="dotd-story-photo-wrapper">
-                        <div className="dotd-story-photo" role="img" aria-label={winner.driver} style={{ backgroundImage: `url("${photoUrl}")` }} />
+                        <div className="dotd-story-photo" role="img" aria-label={winner.driver} style={photoSrc ? { backgroundImage: `url("${photoSrc}")` } : undefined} />
                         <div className="dotd-story-crown-absolute">
                             <i className="fa-solid fa-crown"></i>
                         </div>
