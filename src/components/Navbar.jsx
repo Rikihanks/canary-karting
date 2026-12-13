@@ -91,7 +91,7 @@ const Navbar = () => {
         {
             to: "/teams",
             label: "Clasificación Equipos",
-            icon: "fa-people-group",
+            icon: "fa-trophy",
             feature: "teams",
             subItems: [
                 ...(isSeason2027Enabled ? [{ to: "/teams?season=2027", label: "Temporada 2027" }] : []),
