@@ -141,6 +141,18 @@ export function initDatabase(): void {
     } catch {
         // Column already exists
     }
+
+    try {
+        db.exec(`ALTER TABLE pilots ADD COLUMN activo INTEGER DEFAULT 1`);
+    } catch {
+        // Column already exists
+    }
+
+    try {
+        db.exec(`ALTER TABLE pilots ADD COLUMN puntos_ajuste INTEGER DEFAULT 0`);
+    } catch {
+        // Column already exists
+    }
 }
 
 export default db;

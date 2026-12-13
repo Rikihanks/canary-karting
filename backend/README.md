@@ -35,4 +35,4 @@ Usa una base de datos en memoria, no toca la real.
 
 ## Ojo
 
-No ejecutes `migrate.js`: borra todos los resultados.
+Los scripts de migración antiguos están en `legacy/` y no deben ejecutarse (`migrate.js` borra todos los resultados). El esquema lo crea y migra `src/db.ts` al arrancar.
