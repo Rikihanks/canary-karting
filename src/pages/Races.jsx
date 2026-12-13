@@ -151,15 +151,21 @@ const Races = () => {
                                     }}
                                 >
                                     <div className="event-info">
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                            <span className={`event-date ${getDivisionClass(event.division)}`} >Fecha: {event.fecha}</span>
+                                        <div className="event-date-row">
+                                            <span className="event-date-pill">
+                                                <i className="fa-regular fa-calendar" aria-hidden="true"></i>
+                                                {event.fecha}
+                                            </span>
                                             {(event.terminada == 1) && event.activa == 1 && (
-                                                <i className="fa-solid fa-circle-check" style={{ color: 'var(--accent)', fontSize: '0.9rem' }}></i>
+                                                <i className="fa-solid fa-circle-check event-done-icon" aria-label="Carrera terminada"></i>
                                             )}
                                         </div>
-                                        <span className="event-name" style={{ display: 'block', fontSize: '1.1em' }}>Circuito: {event.nombre}</span>
+                                        <span className="event-name">
+                                            <i className="fa-solid fa-flag-checkered event-name-icon" aria-hidden="true"></i>
+                                            {event.nombre}
+                                        </span>
                                     </div>
-                                    <i className="fa-solid fa-chevron-right event-icon" style={{ color: '#64748b' }}></i>
+                                    <i className="fa-solid fa-chevron-right event-icon" aria-hidden="true"></i>
                                 </li>
                             ))}
                         </ul>
