@@ -37,10 +37,14 @@ const DOTDStoryShare = ({ winner, division, totalVotes, onClose }) => {
                     backgroundColor: '#04060b',
                     scale: 1080 / 450,
                     logging: false,
+                    width: 450,
+                    height: 800,
+                    windowWidth: 450,
+                    windowHeight: 800,
                     onclone: (doc) => {
                         const el = doc.querySelector('[data-dotd-capture="true"]');
                         if (el) {
-                            el.style.position = 'relative';
+                            el.style.position = 'fixed';
                             el.style.top = '0';
                             el.style.left = '0';
                         }
