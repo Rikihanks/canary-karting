@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
-import db, { initDatabase } from './db.js';
+import db, { initDatabase, seedAdmins } from './db.js';
+import { config } from './config.js';
 import dataRouter from './routes/data.js';
 import resultsRouter from './routes/results.js';
 import manageRouter from './routes/manage.js';
@@ -16,6 +17,10 @@ app.use(cors());
 app.use(express.json());
 
 initDatabase();
+seedAdmins(config.adminEmails);
+if (config.authDevBypass) {
+    console.warn('⚠️  AUTH_DEV_BYPASS activo: cualquiera entra como admin sin iniciar sesión. Solo para desarrollo local.');
+}
 initBot();
 startRaceCheck();
 

@@ -36,3 +36,13 @@ Usa una base de datos en memoria, no toca la real.
 ## Ojo
 
 Los scripts de migración antiguos están en `legacy/` y no deben ejecutarse (`migrate.js` borra todos los resultados). El esquema lo crea y migra `src/db.ts` al arrancar.
+
+## Login con Google (backend)
+
+El backend comprueba los tokens de Firebase (proyecto `canary-karting`); no necesita clave de cuenta de servicio.
+
+Variables en `backend/.env`:
+
+- `ADMIN_EMAILS`: emails de los administradores separados por comas. Se añaden a la tabla `admins` al arrancar.
+- `AUTH_DEV_BYPASS=true`: **solo en local**. Deja pasar sin iniciar sesión como admin. No lo actives nunca en el servidor.
+- `FIREBASE_PROJECT_ID`: opcional, por defecto `canary-karting`.

@@ -13,6 +13,9 @@ db.pragma('foreign_keys = ON');
 
 export function initDatabase(): void {
     db.exec(`
+        CREATE TABLE IF NOT EXISTS admins (
+            email TEXT PRIMARY KEY COLLATE NOCASE
+        );
         CREATE TABLE IF NOT EXISTS pilots (
             name TEXT, team TEXT, photo TEXT, division INTEGER,
             season TEXT DEFAULT '2026', championship TEXT,
@@ -153,6 +156,15 @@ export function initDatabase(): void {
     } catch {
         // Column already exists
     }
+}
+
+export function seedAdmins(emails: string[]): void {
+    const insert = db.prepare('INSERT OR IGNORE INTO admins (email) VALUES (?)');
+    for (const email of emails) insert.run(email.trim().toLowerCase());
+}
+
+export function isAdminEmail(email: string): boolean {
+    return !!db.prepare('SELECT 1 FROM admins WHERE email = ?').get(email.trim().toLowerCase());
 }
 
 export default db;

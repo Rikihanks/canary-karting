@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import db, { initDatabase } from './db.js';
+import db, { initDatabase, seedAdmins, isAdminEmail } from './db.js';
 
 const columns = (table: string) =>
     (db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string; dflt_value: string | null }>);
@@ -24,5 +24,13 @@ describe('initDatabase', () => {
 
     it('es idempotente (se puede llamar varias veces)', () => {
         expect(() => { initDatabase(); initDatabase(); }).not.toThrow();
+    });
+
+    it('seedAdmins es idempotente y isAdminEmail es case-insensitive', () => {
+        seedAdmins(['Admin@Example.com', 'ADMIN@EXAMPLE.COM']);
+        seedAdmins(['Admin@Example.com', 'ADMIN@EXAMPLE.COM']);
+        expect(isAdminEmail('admin@example.com')).toBe(true);
+        expect(isAdminEmail('ADMIN@EXAMPLE.COM')).toBe(true);
+        expect(isAdminEmail('otro@x.com')).toBe(false);
     });
 });
