@@ -105,7 +105,6 @@ const SorteoSummary = () => {
             <div className="cks-sum">
                 <div className="cks-sum-shell">
                     <header className="cks-sum-head">
-                        <span className="cks-sum-kicker">Canary Karting</span>
                         <h1 className="cks-sum-title">Resumen del sorteo</h1>
                         <p className="cks-sum-sub">
                             {sorteo
@@ -220,14 +219,6 @@ const SUMMARY_CSS = `
 .cks-sum-head {
     text-align: center;
     margin-bottom: 16px;
-}
-.cks-sum-kicker {
-    display: block;
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    color: #6f88b5;
 }
 .cks-sum-title {
     margin: 6px 0 4px;
