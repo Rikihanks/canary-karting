@@ -38,9 +38,7 @@
     left: -10%;
     width: 120% !important;
     height: 120% !important;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    overflow: hidden;
     opacity: 0.25;
     z-index: 1;
 }
@@ -122,18 +120,13 @@
 }
 
 .dotd-story-photo {
-    width: 100% !important;
-    height: 100% !important;
+    position: relative;
+    width: 164px !important;
+    height: 164px !important;
     border-radius: 50% !important;
-    background-size: cover;
-    background-position: center top;
-    background-repeat: no-repeat;
+    overflow: hidden;
     display: block;
     margin: 0;
-    /* High quality rendering hints */
-    image-rendering: -webkit-optimize-contrast;
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
 }
 
 .dotd-story-crown-absolute {
@@ -424,4 +417,10 @@
     font-size: 0.75rem;
     text-align: center;
     margin: 10px 0 0;
+}
+
+.dotd-story-bg-img,
+.dotd-story-photo-img {
+    display: block;
+    max-width: none;
 }
