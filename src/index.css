@@ -503,7 +503,7 @@ h2 {
 
 .navbar-menu .nav-link.is-active {
     position: relative;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0));
+    background: rgba(21, 102, 240, 0.35);
     color: #fff;
 }
 
