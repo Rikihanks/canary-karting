@@ -81,6 +81,8 @@ const DOTDStoryShare = ({ winner, division, totalVotes, onClose }) => {
         URL.revokeObjectURL(url);
     };
 
+    // Las fotos van como fondo (background-size: cover): html2canvas no soporta object-fit y las estiraba.
+    const photoUrl = winner.photo || DEFAULT_PILOT_PHOTO;
     const votePercentage = totalVotes > 0 ? ((winner.votes / totalVotes) * 100).toFixed(0) : 0;
     const dateText = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' });
 
@@ -92,7 +94,7 @@ const DOTDStoryShare = ({ winner, division, totalVotes, onClose }) => {
             aria-hidden={isCapture ? 'true' : undefined}
         >
             <div className="dotd-story-bg-wrapper">
-                <img src={winner.photo || DEFAULT_PILOT_PHOTO} alt="" className="dotd-story-bg" crossOrigin="anonymous" />
+                <div className="dotd-story-bg" style={{ backgroundImage: `url("${photoUrl}")` }} />
                 <div className="dotd-story-overlay" />
             </div>
 
@@ -113,7 +115,7 @@ const DOTDStoryShare = ({ winner, division, totalVotes, onClose }) => {
 
                 <div className="dotd-story-image-card">
                     <div className="dotd-story-photo-wrapper">
-                        <img src={winner.photo || DEFAULT_PILOT_PHOTO} alt={winner.driver} className="dotd-story-photo" crossOrigin="anonymous" />
+                        <div className="dotd-story-photo" role="img" aria-label={winner.driver} style={{ backgroundImage: `url("${photoUrl}")` }} />
                         <div className="dotd-story-crown-absolute">
                             <i className="fa-solid fa-crown"></i>
                         </div>

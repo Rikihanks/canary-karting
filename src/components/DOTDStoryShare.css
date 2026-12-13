@@ -38,8 +38,9 @@
     left: -10%;
     width: 120% !important;
     height: 120% !important;
-    object-fit: cover !important;
-    object-position: center !important;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     opacity: 0.25;
     z-index: 1;
 }
@@ -124,8 +125,9 @@
     width: 100% !important;
     height: 100% !important;
     border-radius: 50% !important;
-    object-fit: cover !important;
-    object-position: center top !important;
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
     display: block;
     margin: 0;
     /* High quality rendering hints */
