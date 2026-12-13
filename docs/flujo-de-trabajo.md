@@ -39,9 +39,9 @@ El tablero no tiene contraseña. **No lo abras con un túnel público** como clo
    kanvas serve --tailscale --no-open
    ```
    También vale `python .agents/skills/kanvas/kanvas.py serve --tailscale`.
-3. Ábrelo en el móvil:
-   - http://desktop-154r0cb:8765/
-   - o bien http://100.126.30.87:8765/
+3. Ábrelo en el móvil en **http://desktop-154r0cb.tailadcfbd.ts.net:8780/**
+   - El firewall de Windows bloquea el acceso directo al puerto 8765 desde el móvil, y abrirlo requiere permisos de administrador. Por eso el tablero se sirve a través de Tailscale Serve, que ya tiene permiso. Se configuró una vez con `tailscale serve --bg --http=8780 http://127.0.0.1:8765` y sobrevive a los reinicios; se quita con `tailscale serve --http=8780 off`.
+   - Para usar http://desktop-154r0cb:8765/ directamente habría que crear, como administrador, una regla de entrada para TCP 8765 en la interfaz Tailscale.
 4. En el PC sigue disponible en http://localhost:8765.
 
 Si reinicias el PC, el servidor del Kanvas se cierra y hay que volver a arrancarlo con `--tailscale`. Si ya hay uno abierto sin Tailscale, ciérralo antes; si no, `serve` reutiliza el que ya está abierto.
