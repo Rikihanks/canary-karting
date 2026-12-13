@@ -3,7 +3,7 @@ import html2canvas from 'html2canvas';
 import { DEFAULT_PILOT_PHOTO } from '../services/data';
 import './DOTDStoryShare.css';
 
-const LOGO_SRC = `${import.meta.env.BASE_URL}icons/new-logo.jpeg`;
+const LOGO_SRC = `${import.meta.env.BASE_URL}icons/new-logo-nock.jpeg`;
 const CHECKER_COLS = 15;
 const CHECKER_CELLS = Array.from({ length: CHECKER_COLS * 2 }, (_, i) => {
     const row = Math.floor(i / CHECKER_COLS);
@@ -140,11 +140,12 @@ const DOTDStoryShare = ({ winner, division, totalVotes, onClose }) => {
 
             <div className="dotd-story-content">
                 <div className="dotd-story-logo-chip">
-                    <img src={LOGO_SRC} alt="Canary Karting" className="dotd-story-logo" />
+                    <div className="dotd-story-logo-crop">
+                        <img src={LOGO_SRC} alt="Canary Karting" className="dotd-story-logo" />
+                    </div>
                 </div>
 
                 <div className="dotd-story-badge">
-                    <i className="fa-solid fa-trophy"></i>
                     PILOTO DEL DÍA
                 </div>
 
@@ -160,9 +161,6 @@ const DOTDStoryShare = ({ winner, division, totalVotes, onClose }) => {
                                 onError={handlePhotoError}
                                 style={coverStyle(photo.dims, 164, 164, true)}
                             />
-                        </div>
-                        <div className="dotd-story-crown-absolute">
-                            <i className="fa-solid fa-crown"></i>
                         </div>
                     </div>
 
